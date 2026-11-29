@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const runAnalysis = require('../templates/analyse');
+const runAnalysis = require('./templates/analyse');
 
 function getLocalTimestampString(d = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -61,8 +61,8 @@ class NetworkRecorder {
     this.ensureDirectory(analysePath);
 
     try {
-      const tplJs = path.join(this.baseDir, 'templates', 'analyse.js');
-      const tplPy = path.join(this.baseDir, 'templates', 'analyse.py');
+      const tplJs = path.join(__dirname, 'templates', 'analyse.js');
+      const tplPy = path.join(__dirname, 'templates', 'analyse.py');
       if (fs.existsSync(tplJs)) fs.copyFileSync(tplJs, path.join(analysePath, 'analyse.js'));
       if (fs.existsSync(tplPy)) fs.copyFileSync(tplPy, path.join(analysePath, 'analyse.py'));
     } catch (e) {}

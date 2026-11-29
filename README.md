@@ -8,22 +8,26 @@ A modern, high-performance desktop Chromium browser with a built-in, real-time *
 
 ```
 Auto_Browser/
-├── main.js                  # Main process: WebContentsView layout, CDP debugger hooks, IPC channels
-├── preload.js               # Context bridge: secure IPC API for the inspector UI
-├── recorder.js              # Recording engine: streams requests.jsonl, responses.jsonl & stores bodies
-├── settings.json            # Configurable settings (redactions, max body size, auto-record)
-├── ui/
-│   ├── index.html           # Dual-pane browser & developer tools shell
-│   ├── styles.css           # Modern dark-mode glassmorphic theme
-│   └── app.js               # Reactive inspector, waterfall timeline, session drawer
-└── recordings/              # Saved recording sessions
-    └── session_YYYY-MM-DD_HH-mm-ss/
-        ├── session_meta.json
-        ├── requests.jsonl
-        ├── responses.jsonl
-        └── bodies/
-            ├── <requestId>_req.txt
-            └── <requestId>_res.<json|html|png|bin>
+├── code/                    # All application code & templates
+│   ├── main.js              # Main process: WebContentsView layout, CDP debugger hooks, IPC channels
+│   ├── recorder.js          # Recording engine: streams requests.jsonl, responses.jsonl & stores bodies
+│   ├── interaction.js       # Element picker, click/type/scroll interaction manager
+│   ├── preload.js           # Context bridge: secure IPC API for the inspector UI
+│   ├── stealth_preload.js   # Anti-detection & navigator cloaking
+│   ├── run.js               # Cross-platform Electron runner
+│   ├── smoke_test.js        # Automated verification & test suite
+│   ├── ui/                  # Browser interface & inspection dashboard
+│   │   ├── index.html       # Dual-pane browser & developer tools shell
+│   │   ├── home.html        # Clean browser startup homepage
+│   │   ├── styles.css       # Modern dark-mode glassmorphic theme
+│   │   └── app.js           # Reactive inspector, waterfall timeline, session drawer
+│   └── templates/           # Automation & analysis templates
+│       ├── action-recorder.js # DOM action listener injected on page load
+│       ├── analyse.js       # Fast Node.js session traffic analyzer
+│       ├── analyse.py       # Python session analyzer
+│       └── picker-overlay.js# Element selector overlay
+├── recordings/              # All saved recording sessions (requests, responses, actions, bodies)
+└── task/                    # All task automations, workflows, and exports
 ```
 
 ---

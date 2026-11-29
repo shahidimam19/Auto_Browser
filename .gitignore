@@ -1,8 +1,10 @@
 # Dependencies
 node_modules/
+code/node_modules/
 
 # Logs
 logs/
+code/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -18,6 +20,6 @@ Thumbs.db
 recordings/*
 !recordings/.gitkeep
 
-# Tasks: keep tasks folder, ignore task session data
-tasks/*
-!tasks/.gitkeep
+# Task: keep task folder, ignore task session data
+task/*
+!task/.gitkeep

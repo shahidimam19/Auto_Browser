@@ -505,7 +505,7 @@ class InteractionManager {
 
   async startPicker() {
     try {
-      const scriptPath = path.join(this.basePath, 'templates', 'picker-overlay.js');
+      const scriptPath = path.join(__dirname, 'templates', 'picker-overlay.js');
       const script = fs.readFileSync(scriptPath, 'utf-8');
 
       await this._sendCDP('Runtime.evaluate', {

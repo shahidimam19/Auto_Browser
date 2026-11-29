@@ -1,11 +1,12 @@
 const path = require('path');
 const fs = require('fs');
-const NetworkRecorder = require('./src/recorder');
+const NetworkRecorder = require('./recorder');
 
 console.log('Running NetworkRecorder verification test...');
 
-const testDir = path.join(__dirname, 'test_recordings');
-const recorder = new NetworkRecorder(__dirname, {
+const ROOT_DIR = path.resolve(__dirname, '..');
+const testDir = path.join(ROOT_DIR, 'test_recordings');
+const recorder = new NetworkRecorder(ROOT_DIR, {
   storageDir: 'test_recordings',
   autoRecord: false,
   captureBodies: true,
@@ -134,8 +135,8 @@ console.log('HAR entries count:', har.log.entries.length);
 
 // 8. Test Unredacted Token Recording & Extraction
 console.log('\nTesting Unredacted Auth Token Recording...');
-const unredactedDir = path.join(__dirname, 'test_recordings_unredacted');
-const unredactedRecorder = new NetworkRecorder(__dirname, {
+const unredactedDir = path.join(ROOT_DIR, 'test_recordings_unredacted');
+const unredactedRecorder = new NetworkRecorder(ROOT_DIR, {
   storageDir: 'test_recordings_unredacted',
   autoRecord: false,
   captureBodies: true,

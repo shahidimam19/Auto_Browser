@@ -1,16 +1,9 @@
 {
   "name": "auto_browser",
   "version": "1.0.0",
-  "main": "src/main.js",
+  "description": "Auto_Browser Chromium Browser & Network Recorder",
   "scripts": {
-    "start": "node run.js",
-    "test": "node smoke_test.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "devDependencies": {
-    "electron": "^41.7.1"
+    "start": "node code/run.js",
+    "test": "node code/smoke_test.js"
   }
 }

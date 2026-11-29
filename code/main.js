@@ -34,7 +34,7 @@ let cachedActionRecorderScript = null;
 function getActionRecorderScript() {
   if (cachedActionRecorderScript !== null) return cachedActionRecorderScript;
   try {
-    const scriptPath = path.join(ROOT_DIR, 'templates', 'action-recorder.js');
+    const scriptPath = path.join(__dirname, 'templates', 'action-recorder.js');
     if (fs.existsSync(scriptPath)) {
       cachedActionRecorderScript = fs.readFileSync(scriptPath, 'utf-8');
       return cachedActionRecorderScript;
@@ -448,7 +448,7 @@ function createTab(initialUrl = 'auto://home') {
   });
 
   // Load URL
-  const homeFile = path.join(ROOT_DIR, 'ui', 'home.html');
+  const homeFile = path.join(__dirname, 'ui', 'home.html');
   const targetUrl = (initialUrl || '').trim();
   if (!targetUrl || targetUrl === 'auto://home' || targetUrl === 'about:home' || targetUrl === 'about:blank' || targetUrl === 'https://httpbin.org') {
     bwc.loadFile(homeFile);
@@ -598,7 +598,7 @@ function createMainWindow() {
   createTab(settings.homeUrl || 'auto://home');
 
   // Load UI into mainWindow
-  mainWindow.loadFile(path.join(ROOT_DIR, 'ui', 'index.html'));
+  mainWindow.loadFile(path.join(__dirname, 'ui', 'index.html'));
 
   mainWindow.webContents.on('did-finish-load', () => {
     console.log('UI finished load successfully');
@@ -678,7 +678,7 @@ ipcMain.handle('browser:navigate', async (event, inputUrl) => {
   if (!target) return;
 
   if (target === 'auto://home' || target === 'about:home' || target === 'about:blank') {
-    activeTab.view.webContents.loadFile(path.join(ROOT_DIR, 'ui', 'home.html'));
+    activeTab.view.webContents.loadFile(path.join(__dirname, 'ui', 'home.html'));
     return;
   }
 
