@@ -54,6 +54,12 @@ contextBridge.exposeInMainWorld('api', {
 
   // Chrome 3-Dots App Menu
   showMenu: (options) => ipcRenderer.invoke('app:showMenu', options),
+  closeMenu: () => ipcRenderer.invoke('app:closeMenu'),
+  onMenuState: (callback) => {
+    const handler = (event, state) => callback(state);
+    ipcRenderer.on('menu:state', handler);
+    return () => ipcRenderer.removeListener('menu:state', handler);
+  },
   onMenuAction: (callback) => {
     const handler = (event, action) => callback(action);
     ipcRenderer.on('menu:action', handler);

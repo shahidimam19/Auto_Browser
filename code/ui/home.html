@@ -6,25 +6,23 @@
   <title>Auto_Browser - Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #090d16;
-      --bg-surface: #0f172a;
-      --bg-card: #141e33;
-      --bg-card-hover: #1a2744;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-highlight: rgba(6, 182, 212, 0.3);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
+      --bg-gradient: #f8fafc;
+      --text-main: #1e293b;
       --text-muted: #64748b;
-      --accent-cyan: #06b6d4;
-      --accent-emerald: #10b981;
-      --accent-violet: #8b5cf6;
-      --accent-rose: #f43f5e;
-      --accent-amber: #f59e0b;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'Fira Code', Consolas, monospace;
+      --text-sub: #475569;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-hover-border: #cbd5e1;
+      --accent-green: #10b981;
+      --accent-green-dark: #059669;
+      --accent-green-light: #ecfdf5;
+      --accent-blue: #3b82f6;
+      --accent-orange: #f97316;
+      --accent-purple: #8b5cf6;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     * {
@@ -34,429 +32,553 @@
     }
 
     body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
+      background-color: #fbfdfc;
+      font-family: var(--font-family);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 40px 24px 60px 24px;
+      position: relative;
       overflow-x: hidden;
-      background-image: 
-        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(6, 182, 212, 0.15), transparent 70%),
-        radial-gradient(ellipse 50% 30% at 85% 100%, rgba(139, 92, 246, 0.1), transparent 70%);
+      user-select: none;
     }
 
-    .container {
-      width: 100%;
-      max-width: 980px;
-      padding: 0 16px;
-      box-sizing: border-box;
+    /* Ambient corner gradient waves matching screenshot */
+    .bg-wave-tl {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.12) 0%, rgba(52, 211, 153, 0.05) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-wave-bl {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 520px;
+      height: 420px;
+      background: radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.14) 0%, rgba(110, 231, 183, 0.06) 50%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-wave-tr {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 450px;
+      height: 400px;
+      background: radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.06) 0%, rgba(251, 191, 36, 0.03) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-wave-br {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 480px;
+      height: 450px;
+      background: radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.08) 0%, rgba(253, 186, 116, 0.04) 50%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header bar */
+    .top-header {
+      position: relative;
+      z-index: 10;
+      padding: 16px 28px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 36px;
+      justify-content: flex-start;
     }
 
-    /* Hero Section */
-    .hero {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .badge-capsule {
+    .brand-top {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 14px;
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.25);
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent-cyan);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .badge-capsule .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 8px var(--accent-cyan);
+    .brand-top-text {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #1e293b;
+    }
+
+    .brand-top-text span {
+      color: var(--accent-green-dark);
+    }
+
+    /* Main Container */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px 40px 24px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Hero / Logo Section */
+    .hero-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero-logo-box {
+      width: 110px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
     }
 
     .hero-title {
       font-size: 38px;
       font-weight: 800;
-      letter-spacing: -0.8px;
-      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.6px;
+      color: #1e293b;
+      margin-bottom: 8px;
+      line-height: 1.15;
     }
 
-    .hero-tagline {
+    .hero-title span {
+      color: #059669;
+    }
+
+    .hero-subtitle {
       font-size: 15px;
-      color: var(--text-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
       max-width: 620px;
       line-height: 1.5;
     }
 
-    /* Fast Search / URL input */
-    .search-wrapper {
+    /* Search Bar */
+    .search-container {
       width: 100%;
-      max-width: 680px;
-      position: relative;
+      max-width: 720px;
+      margin-bottom: 34px;
     }
 
-    .search-bar {
+    .search-form {
+      position: relative;
       display: flex;
       align-items: center;
-      width: 100%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 16px;
-      gap: 12px;
-      transition: all 0.2s ease;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9999px;
+      padding: 6px 14px 6px 20px;
+      box-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .search-bar:focus-within {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25), 0 12px 36px rgba(0, 0, 0, 0.5);
+    .search-form:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 24px -2px rgba(15, 23, 42, 0.11), 0 3px 8px -1px rgba(15, 23, 42, 0.06);
     }
 
-    .search-icon {
-      color: var(--text-muted);
+    .search-form:focus-within {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 8px 26px -2px rgba(15, 23, 42, 0.12);
+    }
+
+    .search-icon-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      margin-right: 14px;
       flex-shrink: 0;
     }
 
     .search-input {
       flex: 1;
-      background: transparent;
       border: none;
       outline: none;
-      color: var(--text-primary);
       font-size: 15px;
-      font-family: var(--font-sans);
+      font-family: inherit;
+      color: #1e293b;
+      background: transparent;
+      padding: 8px 0;
     }
 
-    .search-btn {
-      background: var(--accent-cyan);
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 16px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .search-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
     }
 
-    .search-btn:hover {
-      background: #22d3ee;
-      transform: translateY(-1px);
-    }
-
-    /* Quick Links */
-    .quick-links {
+    .search-actions-right {
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
+      margin-left: 10px;
+    }
+
+    .icon-action-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      padding: 6px;
+      border-radius: 50%;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
 
-    .quick-link-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 500;
-      transition: all 0.15s ease;
+    .icon-action-btn:hover {
+      background: #f1f5f9;
+      transform: scale(1.08);
     }
 
-    .quick-link-chip:hover {
-      background: var(--bg-card);
-      border-color: var(--border-highlight);
-      color: var(--text-primary);
-      transform: translateY(-2px);
+    .icon-action-btn:active {
+      transform: scale(0.95);
     }
 
-    /* Features Grid */
-    .features-section {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .grid {
+    /* 4 Feature Cards */
+    .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
       width: 100%;
-      box-sizing: border-box;
+      max-width: 860px;
+      margin-bottom: 26px;
     }
 
     .feature-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 22px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: all 0.2s ease;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
     }
 
     .feature-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-highlight);
-      transform: translateY(-2px);
+      border-color: var(--card-hover-border);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.03);
     }
 
-    .card-icon-wrapper {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+    .feature-icon-wrapper {
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      margin-bottom: 2px;
+      margin-bottom: 14px;
     }
 
-    .icon-rec { background: rgba(239, 68, 68, 0.15); color: var(--accent-rose); }
-    .icon-auth { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
-    .icon-tasks { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
-    .icon-chrome { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
-
     .card-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: #1e293b;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
     }
 
     .card-desc {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    /* Quick Guide Box */
-    .guide-box {
-      width: 100%;
-      background: linear-gradient(135deg, #10192e 0%, #0d1424 100%);
-      border: 1px solid rgba(6, 182, 212, 0.2);
-      border-radius: 14px;
-      padding: 22px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .guide-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .steps-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .step-number {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      color: #000;
       font-size: 12px;
-      font-weight: 800;
+      line-height: 1.45;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    /* Bottom Pill Banner */
+    .banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #eafaf1;
+      border: 1px solid #c9f0db;
+      border-radius: 9999px;
+      padding: 10px 24px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 2px 6px -1px rgba(16, 185, 129, 0.06);
+    }
+
+    .banner-icon {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
     }
 
-    .step-text {
+    .banner-text-content {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .banner-heading {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.1px;
+    }
+
+    .banner-subtext {
       font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.45;
+      color: #475569;
+      font-weight: 500;
     }
 
-    .step-text strong {
-      color: var(--text-primary);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    /* Footer */
-    .footer {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
-      margin-top: 10px;
-    }
-
-    .footer a {
-      color: var(--accent-cyan);
-      text-decoration: none;
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero-title {
+        font-size: 32px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Hero -->
-    <header class="hero">
-      <div class="badge-capsule">
-        <span class="dot"></span>
-        Chromium Automation & Network Recorder
-      </div>
-      <h1 class="hero-title">Auto_Browser</h1>
-      <p class="hero-tagline">
-        High-performance browser built for real-time network traffic recording, automatic auth token extraction, anti-detect web browsing, and effortless task automation.
-      </p>
-    </header>
 
-    <!-- Search / URL Input -->
-    <div class="search-wrapper">
-      <form id="search-form" class="search-bar">
-        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input type="text" id="nav-search-input" class="search-input" placeholder="Type a URL or search Google..." spellcheck="false" autofocus />
-        <button type="submit" class="search-btn">Navigate</button>
+  <!-- Ambient Organic Waves -->
+  <div class="bg-wave-tl"></div>
+  <div class="bg-wave-bl"></div>
+  <div class="bg-wave-tr"></div>
+  <div class="bg-wave-br"></div>
+
+  <!-- Top Header with Brand Logo -->
+  <header class="top-header">
+    <div class="brand-top" onclick="window.location.reload()">
+      <!-- Mini Brand Logo -->
+      <svg width="34" height="26" viewBox="0 0 46 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Browser Window -->
+        <rect x="1" y="1" width="36" height="26" rx="4" fill="#1e293b" />
+        <circle cx="6" cy="5" r="1.5" fill="#f87171" />
+        <circle cx="11" cy="5" r="1.5" fill="#fbbf24" />
+        <circle cx="16" cy="5" r="1.5" fill="#34d399" />
+        <rect x="4" y="9" width="30" height="15" rx="2" fill="#ffffff" />
+        <!-- Colorful Magnifier -->
+        <circle cx="27" cy="20" r="8" stroke="url(#miniMagGrad)" stroke-width="3" fill="#ffffff" />
+        <line x1="33" y1="26" x2="41" y2="33" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="miniMagGrad" x1="20" y1="13" x2="35" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#10b981" />
+            <stop offset="0.5" stop-color="#fbbf24" />
+            <stop offset="1" stop-color="#f97316" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-top-text">Auto_<span>Browser</span></span>
+    </div>
+  </header>
+
+  <!-- Main Center Wrapper -->
+  <main class="main-wrapper">
+
+    <!-- Hero / Main Logo Section -->
+    <section class="hero-section">
+      <div class="hero-logo-box">
+        <!-- Large High-Fidelity Auto_Browser Logo -->
+        <svg width="104" height="84" viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Dark Browser Frame -->
+          <rect x="6" y="8" width="76" height="58" rx="10" fill="#1e293b" />
+          <!-- Window Dots -->
+          <circle cx="18" cy="18" r="3" fill="#ffffff" opacity="0.8" />
+          <circle cx="28" cy="18" r="3" fill="#ffffff" opacity="0.8" />
+          <circle cx="38" cy="18" r="3" fill="#ffffff" opacity="0.8" />
+          <!-- Inner Screen -->
+          <rect x="12" y="27" width="64" height="34" rx="4" fill="#ffffff" />
+
+          <!-- Overlapping Large Magnifying Glass -->
+          <g filter="url(#dropShadow)">
+            <!-- Glass Inner -->
+            <circle cx="63" cy="45" r="18" fill="#ffffff" />
+            <!-- Segmented Color Ring -->
+            <!-- Top Green Arc -->
+            <path d="M 45 45 A 18 18 0 0 1 75 32" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
+            <!-- Middle Yellow Arc -->
+            <path d="M 75 32 A 18 18 0 0 1 81 45" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" />
+            <!-- Bottom Orange Arc -->
+            <path d="M 81 45 A 18 18 0 0 1 54 60" stroke="#f97316" stroke-width="7" stroke-linecap="round" />
+            <path d="M 54 60 A 18 18 0 0 1 45 45" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
+            
+            <!-- Handle -->
+            <line x1="76" y1="58" x2="98" y2="78" stroke="#f97316" stroke-width="8" stroke-linecap="round" />
+            <line x1="77" y1="59" x2="84" y2="65" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" />
+          </g>
+
+          <defs>
+            <filter id="dropShadow" x="38" y="22" width="68" height="65" filterUnits="userSpaceOnUse">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12" />
+            </filter>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">Auto_<span>Browser</span></h1>
+      <p class="hero-subtitle">
+        A modern Chromium browser with built-in Network Recorder<br>and Inspection Dashboard.
+      </p>
+    </section>
+
+    <!-- Search / URL Navigation Bar -->
+    <div class="search-container">
+      <form id="search-form" class="search-form">
+        <!-- Search Icon -->
+        <span class="search-icon-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+
+        <!-- Input -->
+        <input 
+          type="text" 
+          id="nav-search-input" 
+          class="search-input" 
+          placeholder="Search Google or type a URL" 
+          autocomplete="off" 
+          spellcheck="false" 
+          autofocus 
+        />
+
+        <!-- Right Side Quick Action Icons -->
+        <div class="search-actions-right">
+          <!-- Google Voice Mic Icon -->
+          <button type="button" class="icon-action-btn" title="Voice Search" id="btn-mic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="#4285F4" />
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="#34A853" />
+              <path d="M12 17c1.38 0 2.63-.56 3.54-1.46l-1.41-1.41c-.55.55-1.31.87-2.13.87s-1.58-.32-2.13-.87L8.46 15.54C9.37 16.44 10.62 17 12 17z" fill="#EA4335" />
+            </svg>
+          </button>
+
+          <!-- Google Lens / Camera Icon -->
+          <button type="button" class="icon-action-btn" title="Search by Image" id="btn-lens">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M7 3H4a1 1 0 0 0-1 1v3" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M17 3h3a1 1 0 0 1 1 1v3" stroke="#EA4335" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M21 17v3a1 1 0 0 1-1 1h-3" stroke="#FBBC05" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M7 21H4a1 1 0 0 1-1-1v-3" stroke="#34A853" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="12" cy="12" r="3.5" stroke="#4285F4" stroke-width="2.2" />
+            </svg>
+          </button>
+        </div>
       </form>
     </div>
 
-    <!-- Quick Launch Chips -->
-    <div class="quick-links">
-      <a href="https://web.whatsapp.com" class="quick-link-chip">💬 WhatsApp Web</a>
-      <a href="https://www.google.com" class="quick-link-chip">🔍 Google</a>
-      <a href="https://httpbin.org" class="quick-link-chip">🧪 HttpBin API</a>
-      <a href="https://github.com" class="quick-link-chip">🐙 GitHub</a>
-    </div>
-
-    <!-- What This Browser Does -->
-    <section class="features-section">
-      <h2 class="section-title">⚡ What This Browser Does</h2>
-      <div class="grid">
-        <div class="feature-card">
-          <div class="card-icon-wrapper icon-rec">🔴</div>
-          <h3 class="card-title">1-Click Full Traffic Recording</h3>
-          <p class="card-desc">
-            Captures all HTTP/HTTPS network traffic, query parameters, headers, cookies, and complete response payloads directly via Chrome DevTools Protocol.
-          </p>
+    <!-- 4 Feature Cards (Browse, Capture, Inspect, Automate) -->
+    <div class="cards-grid">
+      <!-- 1. Browse the Web -->
+      <div class="feature-card" id="card-browse" onclick="handleCardClick('https://www.google.com')">
+        <div class="feature-icon-wrapper">
+          <!-- Blue Globe -->
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
         </div>
-
-        <div class="feature-card">
-          <div class="card-icon-wrapper icon-auth">🔑</div>
-          <h3 class="card-title">Automatic Auth Token Capture</h3>
-          <p class="card-desc">
-            Automatically intercepts Bearer tokens, API credentials, and session cookies across network requests and saves them directly to <code>tokens.json</code> & CSV.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <div class="card-icon-wrapper icon-tasks">📁</div>
-          <h3 class="card-title">Organized Sessions & Tasks</h3>
-          <p class="card-desc">
-            Automatically groups browsing sessions into <code>recordings/</code> with local timestamps. Save and transfer your best captures directly into permanent <code>tasks/</code>.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <div class="card-icon-wrapper icon-chrome">🛡️</div>
-          <h3 class="card-title">Anti-Detect & Clean Identity</h3>
-          <p class="card-desc">
-            Runs with a clean, standard Google Chrome identity, stripping Electron automation signatures for full compatibility with WhatsApp Web and Google login.
-          </p>
-        </div>
+        <div class="card-title">Browse the Web</div>
+        <div class="card-desc">Fast & Secure<br>Chromium Browser</div>
       </div>
-    </section>
 
-    <!-- Quick Usage Guide -->
-    <div class="guide-box">
-      <div class="guide-header">
-        <span>🚀 Quick Guide</span>
+      <!-- 2. Capture Network -->
+      <div class="feature-card" id="card-capture" onclick="handleCardClick('auto://record')">
+        <div class="feature-icon-wrapper">
+          <!-- Green Network Nodes -->
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" fill="#10b981" />
+            <circle cx="6" cy="12" r="3" fill="#10b981" />
+            <circle cx="18" cy="19" r="3" fill="#10b981" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </div>
+        <div class="card-title">Capture Network</div>
+        <div class="card-desc">Monitor Requests,<br>Responses & More</div>
       </div>
-      <div class="steps-list">
-        <div class="step-item">
-          <div class="step-number">1</div>
-          <div class="step-text">
-            <strong>Navigate Anywhere</strong>
-            Type any URL in the top address bar and browse as normal.
-          </div>
-        </div>
 
-        <div class="step-item">
-          <div class="step-number">2</div>
-          <div class="step-text">
-            <strong>Click Record</strong>
-            Hit <strong>🔴 Record</strong> in the top bar to record live traffic and capture tokens.
-          </div>
+      <!-- 3. Inspect & Analyze -->
+      <div class="feature-card" id="card-inspect" onclick="handleCardClick('auto://inspect')">
+        <div class="feature-icon-wrapper">
+          <!-- Orange Shield with Checkmark -->
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="#f97316" />
+            <path d="M9 12l2 2 4-4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
+        <div class="card-title">Inspect & Analyze</div>
+        <div class="card-desc">View Headers, Tokens,<br>and Payloads</div>
+      </div>
 
-        <div class="step-item">
-          <div class="step-number">3</div>
-          <div class="step-text">
-            <strong>Open 3-Dots Menu (⋮)</strong>
-            Access the Network Inspector, Saved Sessions, Export HAR, or DevTools anytime.
-          </div>
+      <!-- 4. Automate Tasks -->
+      <div class="feature-card" id="card-automate" onclick="handleCardClick('auto://tasks')">
+        <div class="feature-icon-wrapper">
+          <!-- Purple Lightning Bolt -->
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#8b5cf6" />
+          </svg>
         </div>
+        <div class="card-title">Automate Tasks</div>
+        <div class="card-desc">Record & Replay<br>Your Actions</div>
       </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-      <span>Auto_Browser • Powered by Chromium & Chrome DevTools Protocol</span>
-    </footer>
-  </div>
+    <!-- Bottom Pill Capsule -->
+    <div class="banner-pill">
+      <div class="banner-icon">
+        <!-- Glowing Green Lightbulb -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M9 18h6" stroke="#059669" stroke-width="2" stroke-linecap="round" />
+          <path d="M10 22h4" stroke="#059669" stroke-width="2" stroke-linecap="round" />
+          <path d="M12 2a7 7 0 0 0-7 7c0 2.6 1.4 4.8 3.5 6h7c2.1-1.2 3.5-3.4 3.5-6a7 7 0 0 0-7-7z" fill="#10b981" />
+        </svg>
+      </div>
+      <div class="banner-text-content">
+        <span class="banner-heading">Powerful Tools for Developers, Testers & Power Users</span>
+        <span class="banner-subtext">Explore, inspect, and automate with ease.</span>
+      </div>
+    </div>
+
+  </main>
 
   <script>
-    // Handle in-page search and navigation
-    document.getElementById('search-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = document.getElementById('nav-search-input').value.trim();
-      if (!query) return;
+    // Search form navigation logic
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('nav-search-input');
 
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = searchInput.value.trim();
+      if (!val) return;
+      navigateQuery(val);
+    });
+
+    function navigateQuery(query) {
       if (/^https?:\/\//i.test(query)) {
         window.location.href = query;
       } else if (query.includes('.') && !query.includes(' ')) {
@@ -464,16 +586,28 @@
       } else {
         window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
       }
+    }
+
+    // Card click triggers
+    function handleCardClick(actionUrl) {
+      if (actionUrl === 'auto://record' || actionUrl === 'auto://inspect' || actionUrl === 'auto://tasks') {
+        searchInput.focus();
+        searchInput.placeholder = 'Type target URL to begin...';
+      } else {
+        window.location.href = actionUrl;
+      }
+    }
+
+    // Mic & Lens buttons
+    document.getElementById('btn-mic').addEventListener('click', () => {
+      searchInput.focus();
+      searchInput.value = '';
+      searchInput.placeholder = 'Listening... (or type your search)';
     });
 
-    // Make quick links navigate smoothly
-    document.querySelectorAll('.quick-link-chip').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = link.href;
-      });
+    document.getElementById('btn-lens').addEventListener('click', () => {
+      window.location.href = 'https://images.google.com';
     });
   </script>
 </body>
 </html>
-

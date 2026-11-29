@@ -945,8 +945,27 @@ ipcMain.handle('interaction:evaluate', async (event, expression) => {
 });
 
 // Chrome 3-Dots Popup Menu Handler (Native OS overlay)
+let currentActiveMenu = null;
+let lastMenuCloseTime = 0;
+
+ipcMain.handle('app:closeMenu', () => {
+  if (currentActiveMenu && mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      currentActiveMenu.closePopup(mainWindow);
+    } catch (e) {}
+    currentActiveMenu = null;
+  }
+});
+
 ipcMain.handle('app:showMenu', (event, { x, y, isInspectorVisible, isRecording, isPaused } = {}) => {
   if (!mainWindow) return;
+
+  const now = Date.now();
+  // If the menu was closed less than 350ms ago, this click was intended to close/toggle the menu
+  if (now - lastMenuCloseTime < 350) {
+    return;
+  }
+
   const menu = Menu.buildFromTemplate([
     {
       label: '📑 New Tab',
@@ -1041,10 +1060,24 @@ ipcMain.handle('app:showMenu', (event, { x, y, isInspectorVisible, isRecording, 
     }
   ]);
 
+  currentActiveMenu = menu;
+  mainWindow.webContents.send('menu:state', 'opened');
+
+  const contentBounds = mainWindow.getContentBounds();
+  const targetX = Math.round(x != null ? x : contentBounds.width);
+  const targetY = Math.round(y != null ? y : 48);
+
   menu.popup({
     window: mainWindow,
-    x: Math.round(x || 0),
-    y: Math.round(y || 0)
+    x: targetX,
+    y: targetY,
+    callback: () => {
+      currentActiveMenu = null;
+      lastMenuCloseTime = Date.now();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('menu:state', 'closed');
+      }
+    }
   });
 });
 

@@ -99,6 +99,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   const menuToggleInspector = document.getElementById('menu-toggle-inspector');
   const menuInspectorBadge = document.getElementById('menu-inspector-badge');
 
+  let isNativeMenuOpen = false;
+  let lastNativeMenuCloseTime = 0;
+
+  if (window.api && typeof window.api.onMenuState === 'function') {
+    window.api.onMenuState((state) => {
+      if (state === 'opened') {
+        isNativeMenuOpen = true;
+        btnChromeMenu?.classList.add('active');
+      } else if (state === 'closed') {
+        isNativeMenuOpen = false;
+        lastNativeMenuCloseTime = Date.now();
+        btnChromeMenu?.classList.remove('active');
+      }
+    });
+  }
+
   function toggleChromeMenu() {
     if (!chromeDropdownMenu) return;
     const isHidden = chromeDropdownMenu.classList.contains('hidden');
@@ -121,11 +137,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       e.preventDefault();
       e.stopPropagation();
 
+      const now = Date.now();
+
+      // If the menu is currently open or was just closed by this click, close/dismiss it!
+      if (isNativeMenuOpen || (now - lastNativeMenuCloseTime < 350)) {
+        isNativeMenuOpen = false;
+        if (window.api && typeof window.api.closeMenu === 'function') {
+          window.api.closeMenu();
+        }
+        closeChromeMenu();
+        return;
+      }
+
       if (window.api && typeof window.api.showMenu === 'function') {
         const rect = btnChromeMenu.getBoundingClientRect();
+        // Set x to window.innerWidth so the menu right edge touches the right end of the screen
         window.api.showMenu({
-          x: rect.left,
-          y: rect.bottom + 2,
+          x: Math.round(window.innerWidth),
+          y: Math.round(rect.bottom + 1),
           isInspectorVisible: currentLayout !== 'browser',
           isRecording: recorderStatus === 'recording' || recorderStatus === 'paused',
           isPaused: recorderStatus === 'paused'
