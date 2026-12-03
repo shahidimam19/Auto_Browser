@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <title>Horizon Menu</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -337,14 +334,10 @@
     const btnPause = document.getElementById('btn-pause');
     const pauseLabel = document.getElementById('pause-label');
 
-    function syncHeight() {
+    function measureHeight() {
       const shell = document.querySelector('.menu-shell');
-      if (shell && window.menuApi?.reportHeight) {
-        window.menuApi.reportHeight(Math.ceil(shell.getBoundingClientRect().height));
-      }
+      return shell ? Math.ceil(shell.getBoundingClientRect().height) : 472;
     }
-
-    window.addEventListener('DOMContentLoaded', syncHeight);
 
     if (window.menuApi?.onUpdateState) {
       window.menuApi.onUpdateState((state = {}) => {
@@ -364,7 +357,14 @@
 
         btnPause.disabled = !state.isRecording;
         pauseLabel.textContent = state.isPaused ? 'Resume Recording' : 'Pause Recording';
-        syncHeight();
+
+        const height = measureHeight();
+        // Wait two animation frames so Chromium finishes compositing before main reveals the window
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.menuApi?.ready({ showId: state.showId, height });
+          });
+        });
       });
     }
 

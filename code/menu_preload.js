@@ -8,5 +8,5 @@ contextBridge.exposeInMainWorld('menuApi', {
   },
   invokeAction: (action) => ipcRenderer.send('menu:invokeAction', action),
   close: () => ipcRenderer.send('menu:dismiss'),
-  reportHeight: (height) => ipcRenderer.send('menu:resize', height)
+  ready: (data) => ipcRenderer.send('menu:ready', data)
 });

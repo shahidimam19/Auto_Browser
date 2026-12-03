@@ -971,14 +971,22 @@ ipcMain.handle('interaction:evaluate', async (event, expression) => {
 let menuWindow = null;
 let lastMenuCloseTime = 0;
 let measuredMenuHeight = 472;
+let currentMenuShowId = 0;
+let lastRevealedShowId = 0;
+let pendingMenuBounds = null;
 const MENU_WINDOW_WIDTH = 278;
 
 function hideMenuWindow() {
-  if (menuWindow && !menuWindow.isDestroyed() && menuWindow.isVisible()) {
-    menuWindow.hide();
-    lastMenuCloseTime = Date.now();
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('menu:state', 'closed');
+  currentMenuShowId++;
+  pendingMenuBounds = null;
+  if (menuWindow && !menuWindow.isDestroyed()) {
+    try { menuWindow.setOpacity(0); } catch (e) {}
+    if (menuWindow.isVisible()) {
+      menuWindow.hide();
+      lastMenuCloseTime = Date.now();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('menu:state', 'closed');
+      }
     }
   }
 }
@@ -1008,6 +1016,7 @@ function ensureMenuWindow() {
     }
   });
 
+  menuWindow.setOpacity(0);
   menuWindow.loadFile(path.join(__dirname, 'ui', 'menu.html'));
 
   menuWindow.on('blur', () => {
@@ -1021,13 +1030,26 @@ function ensureMenuWindow() {
   return menuWindow;
 }
 
-ipcMain.on('menu:resize', (event, height) => {
-  const h = Math.max(200, Math.min(720, Math.ceil(Number(height) || 472)));
-  measuredMenuHeight = h;
-  if (menuWindow && !menuWindow.isDestroyed() && menuWindow.isVisible()) {
-    const b = menuWindow.getBounds();
-    menuWindow.setBounds({ x: b.x, y: b.y, width: MENU_WINDOW_WIDTH, height: h });
+function revealMenuWindow(showId, height) {
+  if (showId !== currentMenuShowId || showId === lastRevealedShowId) return;
+  if (!menuWindow || menuWindow.isDestroyed() || !menuWindow.isVisible()) return;
+  lastRevealedShowId = showId;
+
+  const h = Math.max(200, Math.min(720, Math.ceil(Number(height) || measuredMenuHeight)));
+  if (h !== measuredMenuHeight && pendingMenuBounds) {
+    measuredMenuHeight = h;
+    menuWindow.setBounds({
+      x: pendingMenuBounds.x,
+      y: pendingMenuBounds.y,
+      width: MENU_WINDOW_WIDTH,
+      height: h
+    });
   }
+  menuWindow.setOpacity(1);
+}
+
+ipcMain.on('menu:ready', (event, data = {}) => {
+  revealMenuWindow(data.showId, data.height);
 });
 
 ipcMain.on('menu:dismiss', () => {
@@ -1084,12 +1106,14 @@ ipcMain.handle('app:showMenu', async (event, payload = {}) => {
     await new Promise((resolve) => win.webContents.once('did-finish-load', resolve));
   }
 
-  win.webContents.send('menu:updateState', payload);
-
+  const showId = ++currentMenuShowId;
   const contentBounds = mainWindow.getContentBounds();
   const targetX = Math.round(contentBounds.x + contentBounds.width - MENU_WINDOW_WIDTH);
   const targetY = Math.round(contentBounds.y + (payload.y != null ? payload.y : 68));
+  pendingMenuBounds = { x: targetX, y: targetY };
 
+  // Keep transparent until renderer finishes painting updated metrics and final height
+  win.setOpacity(0);
   win.setBounds({
     x: targetX,
     y: targetY,
@@ -1100,6 +1124,11 @@ ipcMain.handle('app:showMenu', async (event, payload = {}) => {
   win.show();
   win.focus();
   mainWindow.webContents.send('menu:state', 'opened');
+  win.webContents.send('menu:updateState', { ...payload, showId });
+
+  setTimeout(() => {
+    revealMenuWindow(showId, measuredMenuHeight);
+  }, 150);
 });
 
 function startLocalAutomationServer() {
