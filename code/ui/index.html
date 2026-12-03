@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto_Browser - Custom Chromium Browser & Network Recorder</title>
+  <title>Horizon - Custom Chromium Browser & Network Recorder</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,9 @@
         </div>
         <input type="text" id="url-input" placeholder="Enter URL or search..." spellcheck="false" value="https://httpbin.org" />
         <div id="loading-spinner" class="spinner hidden"></div>
-        <button id="btn-go" class="go-btn" title="Navigate">Go</button>
+        <button id="btn-go" class="go-btn" title="Navigate" aria-label="Navigate">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
       </div>
 
       <!-- Standalone Record Button (The ONLY action button visible on screen) -->
@@ -57,7 +59,7 @@
 
       <!-- Chrome 3-Dots Menu Button -->
       <div class="chrome-menu-wrapper">
-        <button id="btn-chrome-menu" class="chrome-menu-btn" title="Customize and control Auto_Browser">
+        <button id="btn-chrome-menu" class="chrome-menu-btn" title="Customize and control Horizon">
           <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
         </button>
 
@@ -94,7 +96,7 @@
           <button class="menu-item" id="btn-pick-element">
             <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
             <span>Pick Element</span>
-            <span class="menu-shortcut">🎯</span>
+            <span class="menu-shortcut">Ctrl+Shift+C</span>
           </button>
 
           <button class="menu-item" id="btn-toggle-interaction">
@@ -395,7 +397,10 @@
       <!-- Interaction Panel (Element Inspector & Button Controls) -->
       <aside id="interaction-panel">
         <div class="interaction-header">
-          <h4>🎯 Button Controls & Inspector</h4>
+          <h4>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+            Controls & Inspector
+          </h4>
           <button class="close-panel-btn" id="btn-close-interaction" title="Close panel">&times;</button>
         </div>
 
@@ -431,7 +436,9 @@
           <h5>CSS Selector Target</h5>
           <div class="quick-selector-row">
             <input type="text" id="interaction-selector-input" placeholder="#btn-login, button.primary" spellcheck="false" />
-            <button id="btn-inspect-selector" title="Fetch element info">🔍</button>
+            <button id="btn-inspect-selector" title="Fetch element info">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
           </div>
         </div>
 
@@ -530,7 +537,7 @@
         <div class="modal-body settings-grid">
           <div class="setting-item">
             <label class="setting-title">Auto-Record on Startup</label>
-            <p class="setting-hint">Automatically begin recording network requests when launching Auto_Browser.</p>
+            <p class="setting-hint">Automatically begin recording network requests when launching Horizon.</p>
             <input type="checkbox" id="setting-auto-record" />
           </div>
 

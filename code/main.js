@@ -407,10 +407,23 @@ function createTab(initialUrl = 'auto://home') {
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
   });
+  const stopLoadingState = () => {
+    tabObj.isLoading = bwc.isLoading();
+    if (tabId === activeTabId) broadcastBrowserState();
+    broadcastTabs();
+  };
   bwc.on('did-stop-loading', () => {
     tabObj.isLoading = false;
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
+  });
+  bwc.on('did-finish-load', stopLoadingState);
+  bwc.on('did-fail-load', (e, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    if (isMainFrame) {
+      tabObj.isLoading = false;
+      if (tabId === activeTabId) broadcastBrowserState();
+      broadcastTabs();
+    }
   });
   bwc.on('page-title-updated', (e, title) => {
     tabObj.title = title;
@@ -557,14 +570,14 @@ function createMainWindow() {
     minWidth: 500,
     minHeight: 400,
     center: true,
-    title: 'Auto_Browser - Custom Chromium Browser & Network Recorder',
+    title: 'Horizon - Custom Chromium Browser & Network Recorder',
     backgroundColor: '#0d1117',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#080c16',
+      color: '#0b111e',
       symbolColor: '#94a3b8',
-      height: 38
+      height: 30
     },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -625,7 +638,17 @@ function createMainWindow() {
   }, 1000);
   console.log('mainWindow created and show() called, isVisible:', mainWindow.isVisible());
 
+  mainWindow.on('move', () => hideMenuWindow());
+  mainWindow.on('resize', () => hideMenuWindow());
+  mainWindow.on('minimize', () => hideMenuWindow());
+
+  ensureMenuWindow();
+
   mainWindow.on('closed', () => {
+    if (menuWindow && !menuWindow.isDestroyed()) {
+      menuWindow.close();
+      menuWindow = null;
+    }
     if (recorder) recorder.stopSession();
     tabs.clear();
     activeTabId = null;
@@ -944,141 +967,139 @@ ipcMain.handle('interaction:evaluate', async (event, expression) => {
   return { success: false, error: 'Interaction manager not available' };
 });
 
-// Chrome 3-Dots Popup Menu Handler (Native OS overlay)
-let currentActiveMenu = null;
+// Chrome 3-Dots Custom Floating Menu Window (Renders above WebContentsView)
+let menuWindow = null;
 let lastMenuCloseTime = 0;
+let measuredMenuHeight = 472;
+const MENU_WINDOW_WIDTH = 278;
 
-ipcMain.handle('app:closeMenu', () => {
-  if (currentActiveMenu && mainWindow && !mainWindow.isDestroyed()) {
-    try {
-      currentActiveMenu.closePopup(mainWindow);
-    } catch (e) {}
-    currentActiveMenu = null;
+function hideMenuWindow() {
+  if (menuWindow && !menuWindow.isDestroyed() && menuWindow.isVisible()) {
+    menuWindow.hide();
+    lastMenuCloseTime = Date.now();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('menu:state', 'closed');
+    }
+  }
+}
+
+function ensureMenuWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return null;
+  if (menuWindow && !menuWindow.isDestroyed()) return menuWindow;
+
+  menuWindow = new BrowserWindow({
+    width: MENU_WINDOW_WIDTH,
+    height: measuredMenuHeight,
+    parent: mainWindow,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'menu_preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  menuWindow.loadFile(path.join(__dirname, 'ui', 'menu.html'));
+
+  menuWindow.on('blur', () => {
+    hideMenuWindow();
+  });
+
+  menuWindow.on('closed', () => {
+    menuWindow = null;
+  });
+
+  return menuWindow;
+}
+
+ipcMain.on('menu:resize', (event, height) => {
+  const h = Math.max(200, Math.min(720, Math.ceil(Number(height) || 472)));
+  measuredMenuHeight = h;
+  if (menuWindow && !menuWindow.isDestroyed() && menuWindow.isVisible()) {
+    const b = menuWindow.getBounds();
+    menuWindow.setBounds({ x: b.x, y: b.y, width: MENU_WINDOW_WIDTH, height: h });
   }
 });
 
-ipcMain.handle('app:showMenu', (event, { x, y, isInspectorVisible, isRecording, isPaused } = {}) => {
-  if (!mainWindow) return;
+ipcMain.on('menu:dismiss', () => {
+  hideMenuWindow();
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+});
+
+ipcMain.on('menu:invokeAction', (event, action) => {
+  hideMenuWindow();
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.focus();
+
+  switch (action) {
+    case 'newTab':
+      createTab('auto://home');
+      break;
+    case 'closeTab':
+      if (activeTabId) closeTab(activeTabId);
+      break;
+    case 'openExternal': {
+      const activeTab = getActiveTab();
+      if (activeTab && activeTab.url && /^https?:\/\//i.test(activeTab.url)) {
+        shell.openExternal(activeTab.url);
+      }
+      break;
+    }
+    default:
+      mainWindow.webContents.send('menu:action', action);
+      break;
+  }
+});
+
+ipcMain.handle('app:closeMenu', () => {
+  hideMenuWindow();
+});
+
+ipcMain.handle('app:showMenu', async (event, payload = {}) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
 
   const now = Date.now();
-  // If the menu was closed less than 350ms ago, this click was intended to close/toggle the menu
   if (now - lastMenuCloseTime < 350) {
     return;
   }
 
-  const menu = Menu.buildFromTemplate([
-    {
-      label: '📑 New Tab',
-      accelerator: 'Ctrl+T',
-      click: () => {
-        createTab('auto://home');
-      }
-    },
-    {
-      label: '✖ Close Tab',
-      accelerator: 'Ctrl+W',
-      click: () => {
-        if (activeTabId) closeTab(activeTabId);
-      }
-    },
-    {
-      label: '🌐 Open in External Browser',
-      click: () => {
-        const activeTab = getActiveTab();
-        if (activeTab && activeTab.url && /^https?:\/\//i.test(activeTab.url)) {
-          shell.openExternal(activeTab.url);
-        }
-      }
-    },
-    { type: 'separator' },
-    {
-      label: '📊 Network Inspector',
-      type: 'checkbox',
-      checked: !!isInspectorVisible,
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'toggleInspector');
-      }
-    },
-    {
-      label: '🎯 Pick Element',
-      accelerator: 'Ctrl+Shift+C',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'pickElement');
-      }
-    },
-    {
-      label: '✍ Button Controls Panel',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'toggleControls');
-      }
-    },
-    {
-      label: '🛠️ Chromium DevTools',
-      accelerator: 'F12',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'openDevTools');
-      }
-    },
-    { type: 'separator' },
-    {
-      label: isPaused ? '▶ Resume Recording' : '⏸ Pause Recording',
-      enabled: !!isRecording,
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'togglePause');
-      }
-    },
-    {
-      label: '🔄 New Session',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'newSession');
-      }
-    },
-    {
-      label: '📁 Saved Sessions...',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'openSessions');
-      }
-    },
-    {
-      label: '💾 Export HAR Archive...',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'exportHar');
-      }
-    },
-    {
-      label: '🧹 Clear Network Log',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'clearLog');
-      }
-    },
-    { type: 'separator' },
-    {
-      label: '⚙️ Settings...',
-      click: () => {
-        mainWindow.webContents.send('menu:action', 'openSettings');
-      }
-    }
-  ]);
+  const win = ensureMenuWindow();
+  if (!win) return;
 
-  currentActiveMenu = menu;
-  mainWindow.webContents.send('menu:state', 'opened');
+  if (win.isVisible()) {
+    hideMenuWindow();
+    return;
+  }
+
+  if (win.webContents.isLoading()) {
+    await new Promise((resolve) => win.webContents.once('did-finish-load', resolve));
+  }
+
+  win.webContents.send('menu:updateState', payload);
 
   const contentBounds = mainWindow.getContentBounds();
-  const targetX = Math.round(x != null ? x : contentBounds.width);
-  const targetY = Math.round(y != null ? y : 48);
+  const targetX = Math.round(contentBounds.x + contentBounds.width - MENU_WINDOW_WIDTH);
+  const targetY = Math.round(contentBounds.y + (payload.y != null ? payload.y : 68));
 
-  menu.popup({
-    window: mainWindow,
+  win.setBounds({
     x: targetX,
     y: targetY,
-    callback: () => {
-      currentActiveMenu = null;
-      lastMenuCloseTime = Date.now();
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('menu:state', 'closed');
-      }
-    }
+    width: MENU_WINDOW_WIDTH,
+    height: measuredMenuHeight
   });
+
+  win.show();
+  win.focus();
+  mainWindow.webContents.send('menu:state', 'opened');
 });
 
 function startLocalAutomationServer() {

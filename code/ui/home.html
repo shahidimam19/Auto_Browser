@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto_Browser - Home</title>
+  <title>Horizon - Home</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -106,15 +107,33 @@
       cursor: pointer;
     }
 
+    .brand-top-logo-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+
+    .brand-top-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.11);
+      display: block;
+    }
+
     .brand-top-text {
       font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.3px;
-      color: #1e293b;
-    }
-
-    .brand-top-text span {
-      color: var(--accent-green-dark);
+      background: linear-gradient(135deg, #1e293b 35%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     /* Main Container */
@@ -142,25 +161,34 @@
     }
 
     .hero-logo-box {
-      width: 110px;
-      height: 90px;
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.24), 0 4px 10px -2px rgba(15, 23, 42, 0.12);
+    }
+
+    .hero-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.11);
+      display: block;
     }
 
     .hero-title {
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 800;
-      letter-spacing: -0.6px;
-      color: #1e293b;
+      letter-spacing: -0.8px;
+      background: linear-gradient(135deg, #1e293b 30%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
       line-height: 1.15;
-    }
-
-    .hero-title span {
-      color: #059669;
     }
 
     .hero-subtitle {
@@ -371,26 +399,10 @@
   <!-- Top Header with Brand Logo -->
   <header class="top-header">
     <div class="brand-top" onclick="window.location.reload()">
-      <!-- Mini Brand Logo -->
-      <svg width="34" height="26" viewBox="0 0 46 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Browser Window -->
-        <rect x="1" y="1" width="36" height="26" rx="4" fill="#1e293b" />
-        <circle cx="6" cy="5" r="1.5" fill="#f87171" />
-        <circle cx="11" cy="5" r="1.5" fill="#fbbf24" />
-        <circle cx="16" cy="5" r="1.5" fill="#34d399" />
-        <rect x="4" y="9" width="30" height="15" rx="2" fill="#ffffff" />
-        <!-- Colorful Magnifier -->
-        <circle cx="27" cy="20" r="8" stroke="url(#miniMagGrad)" stroke-width="3" fill="#ffffff" />
-        <line x1="33" y1="26" x2="41" y2="33" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" />
-        <defs>
-          <linearGradient id="miniMagGrad" x1="20" y1="13" x2="35" y2="28" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#10b981" />
-            <stop offset="0.5" stop-color="#fbbf24" />
-            <stop offset="1" stop-color="#f97316" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <span class="brand-top-text">Auto_<span>Browser</span></span>
+      <div class="brand-top-logo-wrap">
+        <img src="assets/logo.png" alt="Horizon Logo" />
+      </div>
+      <span class="brand-top-text">Horizon</span>
     </div>
   </header>
 
@@ -400,44 +412,10 @@
     <!-- Hero / Main Logo Section -->
     <section class="hero-section">
       <div class="hero-logo-box">
-        <!-- Large High-Fidelity Auto_Browser Logo -->
-        <svg width="104" height="84" viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Dark Browser Frame -->
-          <rect x="6" y="8" width="76" height="58" rx="10" fill="#1e293b" />
-          <!-- Window Dots -->
-          <circle cx="18" cy="18" r="3" fill="#ffffff" opacity="0.8" />
-          <circle cx="28" cy="18" r="3" fill="#ffffff" opacity="0.8" />
-          <circle cx="38" cy="18" r="3" fill="#ffffff" opacity="0.8" />
-          <!-- Inner Screen -->
-          <rect x="12" y="27" width="64" height="34" rx="4" fill="#ffffff" />
-
-          <!-- Overlapping Large Magnifying Glass -->
-          <g filter="url(#dropShadow)">
-            <!-- Glass Inner -->
-            <circle cx="63" cy="45" r="18" fill="#ffffff" />
-            <!-- Segmented Color Ring -->
-            <!-- Top Green Arc -->
-            <path d="M 45 45 A 18 18 0 0 1 75 32" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
-            <!-- Middle Yellow Arc -->
-            <path d="M 75 32 A 18 18 0 0 1 81 45" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" />
-            <!-- Bottom Orange Arc -->
-            <path d="M 81 45 A 18 18 0 0 1 54 60" stroke="#f97316" stroke-width="7" stroke-linecap="round" />
-            <path d="M 54 60 A 18 18 0 0 1 45 45" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
-            
-            <!-- Handle -->
-            <line x1="76" y1="58" x2="98" y2="78" stroke="#f97316" stroke-width="8" stroke-linecap="round" />
-            <line x1="77" y1="59" x2="84" y2="65" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" />
-          </g>
-
-          <defs>
-            <filter id="dropShadow" x="38" y="22" width="68" height="65" filterUnits="userSpaceOnUse">
-              <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12" />
-            </filter>
-          </defs>
-        </svg>
+        <img src="assets/logo.png" alt="Horizon Logo" />
       </div>
 
-      <h1 class="hero-title">Auto_<span>Browser</span></h1>
+      <h1 class="hero-title">Horizon</h1>
       <p class="hero-subtitle">
         A modern Chromium browser with built-in Network Recorder<br>and Inspection Dashboard.
       </p>

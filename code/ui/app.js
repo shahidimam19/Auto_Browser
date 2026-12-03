@@ -150,14 +150,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       if (window.api && typeof window.api.showMenu === 'function') {
-        const rect = btnChromeMenu.getBoundingClientRect();
-        // Set x to window.innerWidth so the menu right edge touches the right end of the screen
+        const navBar = document.getElementById('browser-nav-bar');
+        const navRect = navBar ? navBar.getBoundingClientRect() : btnChromeMenu.getBoundingClientRect();
         window.api.showMenu({
           x: Math.round(window.innerWidth),
-          y: Math.round(rect.bottom + 1),
+          y: Math.round(navRect.bottom),
           isInspectorVisible: currentLayout !== 'browser',
           isRecording: recorderStatus === 'recording' || recorderStatus === 'paused',
-          isPaused: recorderStatus === 'paused'
+          isPaused: recorderStatus === 'paused',
+          sessionId: activeSessionId || 'No active session',
+          timer: recordingTimerElem?.textContent || '00:00:00',
+          requests: metricRequests?.textContent || '0',
+          actions: metricActions?.textContent || '0',
+          errors: metricErrors?.textContent || '0',
+          bytes: metricBytes?.textContent || '0 KB'
         });
       } else {
         toggleChromeMenu();
@@ -499,7 +505,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (isHome) {
       sslBadge.className = 'ssl-indicator secure';
-      sslBadge.title = 'Auto_Browser Internal Home';
+      sslBadge.title = 'Horizon Internal Home';
     } else if (state.url && state.url.startsWith('https://')) {
       sslBadge.className = 'ssl-indicator secure';
       sslBadge.title = 'Secure HTTPS Connection';

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Horizon Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .menu-shell {
+      padding: 2px 0 12px 12px;
+      width: 100%;
+    }
+
+    .menu-card {
+      width: 264px;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      padding: 6px 0;
+      box-shadow: -6px 12px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Session Status Strip */
+    .session-card {
+      margin: 2px 8px 6px 8px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .session-identity {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+    }
+
+    .status-dot.recording {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    .status-dot.paused {
+      background: #f59e0b;
+    }
+
+    .session-name {
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-timer {
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .metrics-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics-row strong {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .metrics-row .err strong {
+      color: #f87171;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin: 4px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: calc(100% - 10px);
+      margin: 0 5px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 450;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+
+    .menu-item:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .menu-item:active:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .menu-item:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .menu-icon {
+      width: 15px;
+      height: 15px;
+      color: #94a3b8;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-item:hover:not(:disabled) .menu-icon {
+      color: #38bdf8;
+    }
+
+    .menu-label {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .menu-shortcut {
+      font-size: 11px;
+      color: #64748b;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.2px;
+    }
+
+    .menu-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #64748b;
+    }
+
+    .menu-pill.active {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-shell">
+    <div class="menu-card" id="menu-card">
+      <!-- Session Status & Live Metrics -->
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-identity">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="session-name" class="session-name">No active session</span>
+          </div>
+          <span id="session-timer" class="session-timer">00:00:00</span>
+        </div>
+        <div class="metrics-row">
+          <span><strong id="m-reqs">0</strong> reqs</span>
+          <span><strong id="m-acts">0</strong> acts</span>
+          <span class="err"><strong id="m-errs">0</strong> errs</span>
+          <span><strong id="m-bytes">0 KB</strong></span>
+        </div>
+      </div>
+
+      <!-- Tab & Navigation Actions -->
+      <button class="menu-item" data-action="newTab">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+        </span>
+        <span class="menu-label">New Tab</span>
+        <span class="menu-shortcut">Ctrl+T</span>
+      </button>
+
+      <button class="menu-item" data-action="closeTab">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+        </span>
+        <span class="menu-label">Close Tab</span>
+        <span class="menu-shortcut">Ctrl+W</span>
+      </button>
+
+      <button class="menu-item" data-action="openExternal">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </span>
+        <span class="menu-label">Open in Default Browser</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Developer & Automation Tools -->
+      <button class="menu-item" data-action="toggleInspector">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="13" x2="21" y2="13"/><line x1="12" y1="13" x2="12" y2="21"/></svg>
+        </span>
+        <span class="menu-label">Network Inspector</span>
+        <span class="menu-pill" id="inspector-pill">Off</span>
+      </button>
+
+      <button class="menu-item" data-action="pickElement">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        </span>
+        <span class="menu-label">Pick Element</span>
+        <span class="menu-shortcut">Ctrl+Shift+C</span>
+      </button>
+
+      <button class="menu-item" data-action="toggleControls">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </span>
+        <span class="menu-label">Controls Panel</span>
+      </button>
+
+      <button class="menu-item" data-action="openDevTools">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </span>
+        <span class="menu-label">Developer Tools</span>
+        <span class="menu-shortcut">F12</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Recording & Sessions -->
+      <button class="menu-item" id="btn-pause" data-action="togglePause" disabled>
+        <span class="menu-icon" id="pause-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </span>
+        <span class="menu-label" id="pause-label">Pause Recording</span>
+      </button>
+
+      <button class="menu-item" data-action="newSession">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </span>
+        <span class="menu-label">New Session</span>
+      </button>
+
+      <button class="menu-item" data-action="openSessions">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span class="menu-label">Saved Sessions...</span>
+      </button>
+
+      <button class="menu-item" data-action="exportHar">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        <span class="menu-label">Export HAR Archive...</span>
+      </button>
+
+      <button class="menu-item" data-action="clearLog">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </span>
+        <span class="menu-label">Clear Network Log</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Settings -->
+      <button class="menu-item" data-action="openSettings">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="menu-label">Settings...</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const statusDot = document.getElementById('status-dot');
+    const sessionName = document.getElementById('session-name');
+    const sessionTimer = document.getElementById('session-timer');
+    const mReqs = document.getElementById('m-reqs');
+    const mActs = document.getElementById('m-acts');
+    const mErrs = document.getElementById('m-errs');
+    const mBytes = document.getElementById('m-bytes');
+    const inspectorPill = document.getElementById('inspector-pill');
+    const btnPause = document.getElementById('btn-pause');
+    const pauseLabel = document.getElementById('pause-label');
+
+    function syncHeight() {
+      const shell = document.querySelector('.menu-shell');
+      if (shell && window.menuApi?.reportHeight) {
+        window.menuApi.reportHeight(Math.ceil(shell.getBoundingClientRect().height));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', syncHeight);
+
+    if (window.menuApi?.onUpdateState) {
+      window.menuApi.onUpdateState((state = {}) => {
+        statusDot.className = 'status-dot';
+        if (state.isRecording && !state.isPaused) statusDot.classList.add('recording');
+        else if (state.isPaused) statusDot.classList.add('paused');
+
+        sessionName.textContent = state.sessionId || 'No active session';
+        sessionTimer.textContent = state.timer || '00:00:00';
+        mReqs.textContent = state.requests ?? 0;
+        mActs.textContent = state.actions ?? 0;
+        mErrs.textContent = state.errors ?? 0;
+        mBytes.textContent = state.bytes || '0 KB';
+
+        inspectorPill.textContent = state.isInspectorVisible ? 'On' : 'Off';
+        inspectorPill.classList.toggle('active', !!state.isInspectorVisible);
+
+        btnPause.disabled = !state.isRecording;
+        pauseLabel.textContent = state.isPaused ? 'Resume Recording' : 'Pause Recording';
+        syncHeight();
+      });
+    }
+
+    document.querySelectorAll('.menu-item[data-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        window.menuApi.invokeAction(btn.dataset.action);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.menuApi?.close();
+      }
+    });
+  </script>
+</body>
+</html>

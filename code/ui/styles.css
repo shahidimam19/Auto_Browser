@@ -10,7 +10,9 @@
 
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.14);
+  --border-color: rgba(255, 255, 255, 0.08);
   --border-focus: #06b6d4;
+  --transition-fast: 0.15s ease;
 
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
@@ -42,7 +44,12 @@ html, body {
   font-size: 13px;
   color: var(--text-primary);
   background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
   user-select: none;
+}
+
+.hidden {
+  display: none !important;
 }
 
 #app-container {
@@ -61,13 +68,11 @@ html, body {
 #tab-strip-bar {
   display: flex;
   align-items: flex-end;
-  height: 38px;
-  min-height: 38px;
-  background-color: #080c16;
-  padding: 4px 8px 0 8px;
-  padding-right: 140px; /* Reserves space for native Windows title bar overlay buttons */
-  gap: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  height: 30px;
+  min-height: 30px;
+  background-color: #0b111e;
+  padding: 3px 140px 0 6px; /* Reserves right space for native Windows title bar overlay buttons */
+  gap: 4px;
   user-select: none;
   overflow: hidden;
   z-index: 15;
@@ -79,10 +84,10 @@ html, body {
 .tab-list {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: 2px;
   height: 100%;
   flex: 0 1 auto;
-  max-width: calc(100% - 40px);
+  max-width: calc(100% - 36px);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -96,37 +101,32 @@ html, body {
 .tab-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  min-width: 120px;
-  max-width: 220px;
-  flex: 0 1 200px;
-  padding: 0 10px;
-  border-radius: 8px 8px 0 0;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: none;
-  color: var(--text-secondary);
-  font-size: 12px;
+  gap: 6px;
+  height: 27px;
+  min-width: 100px;
+  max-width: 200px;
+  flex: 0 1 190px;
+  padding: 0 8px;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
   cursor: pointer;
   position: relative;
-  transition: all 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
   -webkit-app-region: no-drag;
 }
 
 .tab-item:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
 }
 
 .tab-item.active {
-  background: linear-gradient(180deg, #131c2e 0%, #101828 100%);
-  color: #ffffff;
+  background: #131b2c;
+  color: var(--text-primary);
   font-weight: 500;
-  border-color: rgba(255, 255, 255, 0.12);
-  border-top: 2px solid var(--accent-cyan);
-  box-shadow: 0 -2px 8px rgba(6, 182, 212, 0.15);
   z-index: 2;
 }
 
@@ -134,16 +134,20 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.tab-item.active .tab-favicon {
   color: var(--accent-cyan);
 }
 
 .tab-spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid rgba(6, 182, 212, 0.25);
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid rgba(6, 182, 212, 0.25);
   border-top-color: var(--accent-cyan);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -154,7 +158,7 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.2;
 }
 
@@ -162,46 +166,45 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   line-height: 1;
   flex-shrink: 0;
-  transition: all 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease;
   -webkit-app-region: no-drag;
 }
 
 .tab-close-btn:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
 }
 
 .new-tab-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
   -webkit-app-region: no-drag;
 }
 
 .new-tab-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.07);
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.1);
 }
 
 /* ==========================================================================
@@ -210,11 +213,12 @@ html, body {
 #browser-nav-bar {
   display: flex;
   align-items: center;
-  height: 48px;
-  padding: 0 12px;
-  background: linear-gradient(180deg, #131c2e 0%, #0d1424 100%);
-  border-bottom: 1px solid var(--border-subtle);
-  gap: 10px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 8px;
+  background: #131b2c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 6px;
   z-index: 10;
   width: 100%;
   box-sizing: border-box;
@@ -223,7 +227,7 @@ html, body {
 .nav-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
@@ -231,30 +235,29 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
   flex-shrink: 0;
 }
 
 .nav-btn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
-  border-color: var(--border-subtle);
 }
 
 .nav-btn:active {
   background: var(--bg-active);
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .nav-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -263,19 +266,18 @@ html, body {
   align-items: center;
   flex: 1 1 200px;
   min-width: 140px;
-  height: 34px;
-  background: #090e1a;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 0 10px;
-  gap: 8px;
+  height: 27px;
+  background: #0a0f1a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 0 3px 0 10px;
+  gap: 6px;
   overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.15s ease;
 }
 
 .address-bar-container:focus-within {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 2px var(--accent-cyan-glow);
+  border-color: rgba(6, 182, 212, 0.5);
 }
 
 .ssl-indicator {
@@ -298,30 +300,38 @@ html, body {
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 12.5px;
   user-select: text;
 }
 
 .go-btn {
-  background: var(--accent-cyan);
-  color: #000;
-  font-weight: 600;
-  font-size: 11px;
-  padding: 3px 10px;
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  background: rgba(6, 182, 212, 0.14);
+  color: var(--accent-cyan);
+  border-radius: 50%;
   border: none;
   cursor: pointer;
   flex-shrink: 0;
-  transition: opacity 0.15s;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .go-btn:hover {
-  opacity: 0.9;
+  background: var(--accent-cyan);
+  color: #090d16;
+}
+
+.go-btn:active {
+  transform: scale(0.94);
 }
 
 .spinner {
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
   border: 2px solid rgba(255, 255, 255, 0.1);
   border-top-color: var(--accent-cyan);
   border-radius: 50%;
@@ -398,18 +408,18 @@ html, body {
 .rec-btn-compact {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 16px;
-  border: 1px solid var(--border-medium);
-  background: var(--bg-surface);
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0d1422;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 500;
+  font-size: 11.5px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -420,19 +430,19 @@ html, body {
 }
 
 .rec-btn-compact .rec-icon {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background-color: var(--rec-red);
 }
 
 .rec-btn-compact.idle {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: #111827;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #0d1422;
 }
 
 .rec-btn-compact.idle:hover {
-  background: #1f2937;
+  background: #1a2336;
   border-color: rgba(239, 68, 68, 0.4);
 }
 
@@ -473,21 +483,20 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid transparent;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
   flex-shrink: 0;
 }
 
 .chrome-menu-btn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
-  border-color: var(--border-subtle);
 }
 
 .chrome-menu-btn.active {
@@ -497,8 +506,8 @@ html, body {
 
 .chrome-menu-dropdown {
   position: absolute;
-  top: 40px;
-  right: -12px;
+  top: 34px;
+  right: -8px;
   width: 250px;
   background: #111827;
   border: 1px solid var(--border-medium);
@@ -1029,8 +1038,8 @@ html, body {
 .col-name { max-width: 240px; }
 .col-domain { max-width: 140px; color: var(--text-secondary); }
 .col-type { width: 85px; color: var(--text-muted); }
-.col-size { width: 75px; font-family: var(--font-mono); color: var(--text-secondary); }
-.col-time { width: 75px; font-family: var(--font-mono); color: var(--text-secondary); }
+.col-size { width: 75px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.col-time { width: 75px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 .col-waterfall { width: 140px; }
 
 /* Status Badges */
@@ -1438,10 +1447,10 @@ html, body {
   width: 560px;
   max-width: 90vw;
   max-height: 85vh;
-  background: #0f172a;
-  border: 1px solid var(--border-medium);
-  border-radius: 12px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1451,12 +1460,13 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
+  padding: 13px 18px;
   border-bottom: 1px solid var(--border-subtle);
+  background: #0d1422;
 }
 
 .modal-header h3 {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -1465,8 +1475,20 @@ html, body {
   background: none;
   border: none;
   color: var(--text-muted);
-  font-size: 20px;
+  font-size: 18px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.modal-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .modal-body {
@@ -1536,28 +1558,43 @@ html, body {
 
 .btn-primary {
   background: var(--accent-cyan);
-  color: #000;
+  color: #090d16;
   font-weight: 600;
   font-size: 12px;
   padding: 6px 14px;
   border-radius: 6px;
   border: none;
   cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
 }
 
 .btn-secondary {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: 12px;
+  font-weight: 500;
   padding: 6px 14px;
   border-radius: 6px;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-secondary:hover {
+  background: var(--bg-hover);
   color: var(--text-primary);
   border-color: var(--border-medium);
+}
+
+.modal-footer .btn-danger {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
 }
 
 /* Settings Form */
@@ -1604,9 +1641,10 @@ html, body {
 }
 
 .setting-item input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   margin-top: 4px;
+  accent-color: var(--accent-cyan);
   cursor: pointer;
 }
 
@@ -2006,17 +2044,22 @@ html, body {
 }
 
 .quick-selector-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 6px 10px;
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
   background: var(--bg-surface-elevated);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font-size: 12px;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .quick-selector-row button:hover {
   background: var(--bg-hover);
+  color: var(--text-primary);
   border-color: var(--border-medium);
 }
 
