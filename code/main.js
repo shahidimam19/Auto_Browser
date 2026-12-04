@@ -157,9 +157,11 @@ function broadcastBrowserState() {
   const activeTab = getActiveTab();
   if (!activeTab || !mainWindow || activeTab.view.webContents.isDestroyed()) return;
   const wc = activeTab.view.webContents;
+  const wcUrl = wc.getURL();
+  const resolvedUrl = (wcUrl && wcUrl !== 'about:blank') ? wcUrl : (activeTab.url || '');
   sendToUI('browser:state', {
     tabId: activeTab.id,
-    url: activeTab.url || wc.getURL(),
+    url: resolvedUrl,
     title: activeTab.title || wc.getTitle(),
     isLoading: !!activeTab.isLoading,
     canGoBack: wc.navigationHistory ? wc.navigationHistory.canGoBack() : (wc.canGoBack ? wc.canGoBack() : false),
@@ -379,21 +381,27 @@ function createTab(initialUrl = 'auto://home') {
 
   tabs.set(tabId, tabObj);
 
-  // Track browser events
-  bwc.on('did-start-navigation', (e, url) => {
-    tabObj.url = url;
+  // Track browser events (ignore subframe/iframe navigations so URL bar always reflects the active top-level page)
+  const handleStartOrRedirect = (details, legacyUrl, legacyIsMainFrame) => {
+    const isMain = typeof details?.isMainFrame === 'boolean' ? details.isMainFrame : legacyIsMainFrame;
+    const navUrl = (details && details.url) || legacyUrl;
+    if (isMain === false || !navUrl) return;
+    tabObj.url = navUrl;
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
-  });
+  };
+  bwc.on('did-start-navigation', (details, url, isInPlace, isMainFrame) => handleStartOrRedirect(details, url, isMainFrame));
+  bwc.on('did-redirect-navigation', (details, url, isInPlace, isMainFrame) => handleStartOrRedirect(details, url, isMainFrame));
   const handleNavigation = (url, inPage) => {
-    tabObj.url = url;
+    const liveUrl = bwc.getURL();
+    tabObj.url = (liveUrl && liveUrl !== 'about:blank') ? liveUrl : url;
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
-    if (recorder && recorder.status === 'recording' && url && /^https?:\/\//i.test(url) && tabObj.lastRecordedNavUrl !== url) {
-      tabObj.lastRecordedNavUrl = url;
+    if (recorder && recorder.status === 'recording' && tabObj.url && /^https?:\/\//i.test(tabObj.url) && tabObj.lastRecordedNavUrl !== tabObj.url) {
+      tabObj.lastRecordedNavUrl = tabObj.url;
       recordAndBroadcastAction({
         action: 'navigate',
-        url,
+        url: tabObj.url,
         pageTitle: tabObj.title || '',
         tabId,
         meta: { inPage }
@@ -401,7 +409,12 @@ function createTab(initialUrl = 'auto://home') {
     }
   };
   bwc.on('did-navigate', (e, url) => handleNavigation(url, false));
-  bwc.on('did-navigate-in-page', (e, url) => handleNavigation(url, true));
+  bwc.on('did-navigate-in-page', (e, url, isMainFrame) => {
+    if (isMainFrame !== false) handleNavigation(url, true);
+  });
+  bwc.on('focus', () => {
+    if (tabId === activeTabId) sendToUI('browser:viewFocused', {});
+  });
   bwc.on('did-start-loading', () => {
     tabObj.isLoading = true;
     if (tabId === activeTabId) broadcastBrowserState();
@@ -409,11 +422,15 @@ function createTab(initialUrl = 'auto://home') {
   });
   const stopLoadingState = () => {
     tabObj.isLoading = bwc.isLoading();
+    const liveUrl = bwc.getURL();
+    if (liveUrl && liveUrl !== 'about:blank') tabObj.url = liveUrl;
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
   };
   bwc.on('did-stop-loading', () => {
     tabObj.isLoading = false;
+    const liveUrl = bwc.getURL();
+    if (liveUrl && liveUrl !== 'about:blank') tabObj.url = liveUrl;
     if (tabId === activeTabId) broadcastBrowserState();
     broadcastTabs();
   });
@@ -421,6 +438,8 @@ function createTab(initialUrl = 'auto://home') {
   bwc.on('did-fail-load', (e, errorCode, errorDescription, validatedURL, isMainFrame) => {
     if (isMainFrame) {
       tabObj.isLoading = false;
+      const liveUrl = bwc.getURL();
+      if (liveUrl && liveUrl !== 'about:blank') tabObj.url = liveUrl;
       if (tabId === activeTabId) broadcastBrowserState();
       broadcastTabs();
     }
@@ -970,11 +989,11 @@ ipcMain.handle('interaction:evaluate', async (event, expression) => {
 // Chrome 3-Dots Custom Floating Menu Window (Renders above WebContentsView)
 let menuWindow = null;
 let lastMenuCloseTime = 0;
-let measuredMenuHeight = 472;
+let measuredMenuHeight = 560;
 let currentMenuShowId = 0;
 let lastRevealedShowId = 0;
 let pendingMenuBounds = null;
-const MENU_WINDOW_WIDTH = 278;
+const MENU_WINDOW_WIDTH = 300;
 
 function hideMenuWindow() {
   currentMenuShowId++;
@@ -1058,8 +1077,23 @@ ipcMain.on('menu:dismiss', () => {
 });
 
 ipcMain.on('menu:invokeAction', (event, action) => {
-  hideMenuWindow();
   if (!mainWindow || mainWindow.isDestroyed()) return;
+
+  // Keep menu open during inline zoom adjustments
+  if (action === 'zoomIn' || action === 'zoomOut' || action === 'zoomReset') {
+    const activeTab = getActiveTab();
+    if (activeTab && !activeTab.view.webContents.isDestroyed()) {
+      const wc = activeTab.view.webContents;
+      let factor = wc.getZoomFactor();
+      if (action === 'zoomIn') factor = Math.min(3.0, Math.round((factor + 0.1) * 10) / 10);
+      else if (action === 'zoomOut') factor = Math.max(0.25, Math.round((factor - 0.1) * 10) / 10);
+      else factor = 1.0;
+      wc.setZoomFactor(factor);
+    }
+    return;
+  }
+
+  hideMenuWindow();
   mainWindow.focus();
 
   switch (action) {
@@ -1076,6 +1110,9 @@ ipcMain.on('menu:invokeAction', (event, action) => {
       }
       break;
     }
+    case 'toggleFullscreen':
+      mainWindow.setFullScreen(!mainWindow.isFullScreen());
+      break;
     default:
       mainWindow.webContents.send('menu:action', action);
       break;
@@ -1121,10 +1158,19 @@ ipcMain.handle('app:showMenu', async (event, payload = {}) => {
     height: measuredMenuHeight
   });
 
+  const activeTab = getActiveTab();
+  const zoomFactor = (activeTab && !activeTab.view.webContents.isDestroyed())
+    ? activeTab.view.webContents.getZoomFactor()
+    : 1;
+
   win.show();
   win.focus();
   mainWindow.webContents.send('menu:state', 'opened');
-  win.webContents.send('menu:updateState', { ...payload, showId });
+  win.webContents.send('menu:updateState', {
+    ...payload,
+    zoomPercent: Math.round(zoomFactor * 100),
+    showId
+  });
 
   setTimeout(() => {
     revealMenuWindow(showId, measuredMenuHeight);

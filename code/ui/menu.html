@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>Horizon Menu</title>
@@ -10,41 +11,58 @@
       padding: 0;
     }
 
-    html, body {
+    html,
+    body {
       background: transparent;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #f8fafc;
+      font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: #e8eaed;
       user-select: none;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     .menu-shell {
-      padding: 2px 0 12px 12px;
+      padding: 0;
       width: 100%;
     }
 
     .menu-card {
-      width: 264px;
+      width: 100%;
       background: #111827;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-right: none;
-      border-radius: 10px 0 0 10px;
+      border-radius: 12px 0 12px 12px;
       padding: 6px 0;
-      box-shadow: -6px 12px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: none;
       display: flex;
       flex-direction: column;
     }
 
-    /* Session Status Strip */
+    /* Full-width Material Dividers */
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 5px 0;
+      width: 100%;
+    }
+
+    /* Session Status Strip (matching original recorded session card) */
     .session-card {
-      margin: 2px 8px 6px 8px;
+      margin: 4px 10px;
       padding: 8px 10px;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .session-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
     }
 
     .session-top {
@@ -114,57 +132,45 @@
       color: #f87171;
     }
 
-    .divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.07);
-      margin: 4px 0;
-    }
-
+    /* Full-width Edge-to-Edge Menu Items */
     .menu-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      width: calc(100% - 10px);
-      margin: 0 5px;
-      padding: 7px 10px;
+      gap: 14px;
+      width: 100%;
+      padding: 7px 18px;
       border: none;
-      border-radius: 6px;
       background: transparent;
-      color: #e2e8f0;
+      color: #e8eaed;
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 450;
+      font-size: 13px;
+      font-weight: 400;
       text-align: left;
       cursor: pointer;
-      transition: background 0.1s ease, color 0.1s ease;
+      transition: background 0.1s ease;
     }
 
     .menu-item:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
     }
 
     .menu-item:active:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.13);
     }
 
     .menu-item:disabled {
-      opacity: 0.36;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
     .menu-icon {
-      width: 15px;
-      height: 15px;
-      color: #94a3b8;
+      width: 16px;
+      height: 16px;
+      color: #c4cdd0;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .menu-item:hover:not(:disabled) .menu-icon {
-      color: #38bdf8;
     }
 
     .menu-label {
@@ -173,32 +179,142 @@
     }
 
     .menu-shortcut {
-      font-size: 11px;
-      color: #64748b;
-      font-family: 'Inter', sans-serif;
-      letter-spacing: 0.2px;
+      font-size: 12px;
+      color: #9aa0a6;
+      letter-spacing: 0.1px;
     }
 
     .menu-pill {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 1px 7px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #64748b;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #9aa0a6;
     }
 
     .menu-pill.active {
-      background: rgba(6, 182, 212, 0.16);
-      color: #22d3ee;
+      background: #0d4a54;
+      color: #8ce2f4;
+    }
+
+    /* Zoom + Fullscreen Row (matching Chrome) */
+    .zoom-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 5px 14px 5px 18px;
+      width: 100%;
+    }
+
+    .zoom-label-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      font-size: 13px;
+      color: #e8eaed;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #2b3031;
+      color: #e8eaed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .circle-btn:hover {
+      background: #3a4042;
+    }
+
+    .circle-btn:active {
+      background: #474e50;
+    }
+
+    .zoom-value {
+      min-width: 40px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #e8eaed;
+      font-variant-numeric: tabular-nums;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 3px 4px;
+      border-radius: 6px;
+    }
+
+    .zoom-value:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .zoom-v-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 2px;
     }
   </style>
 </head>
+
 <body>
   <div class="menu-shell">
     <div class="menu-card" id="menu-card">
-      <!-- Session Status & Live Metrics -->
-      <div class="session-card">
+      <!-- Top Tab Group -->
+      <button class="menu-item" data-action="newTab">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="3" y1="9" x2="13" y2="9" />
+            <line x1="13" y1="4" x2="13" y2="9" />
+          </svg>
+        </span>
+        <span class="menu-label">New tab</span>
+        <span class="menu-shortcut">Ctrl+T</span>
+      </button>
+
+      <button class="menu-item" data-action="closeTab">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9.5 10.5l5 5M14.5 10.5l-5 5" />
+          </svg>
+        </span>
+        <span class="menu-label">Close tab</span>
+        <span class="menu-shortcut">Ctrl+W</span>
+      </button>
+
+      <button class="menu-item" data-action="openExternal">
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </span>
+        <span class="menu-label">Open in default browser</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Recorded Session Status & Live Metrics -->
+      <div class="session-card" data-action="openSessions" title="Open Saved Sessions">
         <div class="session-top">
           <div class="session-identity">
             <span id="status-dot" class="status-dot"></span>
@@ -214,110 +330,175 @@
         </div>
       </div>
 
-      <!-- Tab & Navigation Actions -->
-      <button class="menu-item" data-action="newTab">
-        <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-        </span>
-        <span class="menu-label">New Tab</span>
-        <span class="menu-shortcut">Ctrl+T</span>
-      </button>
-
-      <button class="menu-item" data-action="closeTab">
-        <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
-        </span>
-        <span class="menu-label">Close Tab</span>
-        <span class="menu-shortcut">Ctrl+W</span>
-      </button>
-
-      <button class="menu-item" data-action="openExternal">
-        <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </span>
-        <span class="menu-label">Open in Default Browser</span>
-      </button>
-
-      <div class="divider"></div>
-
-      <!-- Developer & Automation Tools -->
+      <!-- Tools & Panels -->
       <button class="menu-item" data-action="toggleInspector">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="13" x2="21" y2="13"/><line x1="12" y1="13" x2="12" y2="21"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="3" y1="13" x2="21" y2="13" />
+            <line x1="12" y1="13" x2="12" y2="21" />
+          </svg>
         </span>
-        <span class="menu-label">Network Inspector</span>
+        <span class="menu-label">Network inspector</span>
         <span class="menu-pill" id="inspector-pill">Off</span>
       </button>
 
       <button class="menu-item" data-action="pickElement">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
         </span>
-        <span class="menu-label">Pick Element</span>
+        <span class="menu-label">Pick element</span>
         <span class="menu-shortcut">Ctrl+Shift+C</span>
       </button>
 
       <button class="menu-item" data-action="toggleControls">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
         </span>
-        <span class="menu-label">Controls Panel</span>
+        <span class="menu-label">Controls panel</span>
       </button>
 
       <button class="menu-item" data-action="openDevTools">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
         </span>
-        <span class="menu-label">Developer Tools</span>
+        <span class="menu-label">Developer tools</span>
         <span class="menu-shortcut">F12</span>
       </button>
 
       <div class="divider"></div>
 
+      <!-- Inline Zoom & Fullscreen Row -->
+      <div class="zoom-row">
+        <div class="zoom-label-group">
+          <span class="menu-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="11" y1="8" x2="11" y2="14" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+          </span>
+          <span>Zoom</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="circle-btn" id="btn-zoom-out" title="Zoom out">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+          <button type="button" class="zoom-value" id="zoom-value" title="Reset zoom to 100%">100%</button>
+          <button type="button" class="circle-btn" id="btn-zoom-in" title="Zoom in">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+          <div class="zoom-v-divider"></div>
+          <button type="button" class="circle-btn" data-action="toggleFullscreen" id="btn-fullscreen"
+            title="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
       <!-- Recording & Sessions -->
       <button class="menu-item" id="btn-pause" data-action="togglePause" disabled>
-        <span class="menu-icon" id="pause-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <span class="menu-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
         </span>
-        <span class="menu-label" id="pause-label">Pause Recording</span>
+        <span class="menu-label" id="pause-label">Pause recording</span>
       </button>
 
       <button class="menu-item" data-action="newSession">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
         </span>
-        <span class="menu-label">New Session</span>
+        <span class="menu-label">New session</span>
       </button>
 
       <button class="menu-item" data-action="openSessions">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
         </span>
-        <span class="menu-label">Saved Sessions...</span>
+        <span class="menu-label">Saved sessions...</span>
       </button>
 
       <button class="menu-item" data-action="exportHar">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
         </span>
-        <span class="menu-label">Export HAR Archive...</span>
+        <span class="menu-label">Export HAR archive...</span>
       </button>
 
       <button class="menu-item" data-action="clearLog">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
         </span>
-        <span class="menu-label">Clear Network Log</span>
+        <span class="menu-label">Clear network log</span>
       </button>
 
-      <div class="divider"></div>
-
-      <!-- Settings -->
       <button class="menu-item" data-action="openSettings">
         <span class="menu-icon">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
         </span>
-        <span class="menu-label">Settings...</span>
+        <span class="menu-label">Settings</span>
       </button>
     </div>
   </div>
@@ -333,10 +514,13 @@
     const inspectorPill = document.getElementById('inspector-pill');
     const btnPause = document.getElementById('btn-pause');
     const pauseLabel = document.getElementById('pause-label');
+    const zoomValue = document.getElementById('zoom-value');
+
+    let currentZoom = 100;
 
     function measureHeight() {
       const shell = document.querySelector('.menu-shell');
-      return shell ? Math.ceil(shell.getBoundingClientRect().height) : 472;
+      return shell ? Math.ceil(shell.getBoundingClientRect().height) : 560;
     }
 
     if (window.menuApi?.onUpdateState) {
@@ -356,10 +540,12 @@
         inspectorPill.classList.toggle('active', !!state.isInspectorVisible);
 
         btnPause.disabled = !state.isRecording;
-        pauseLabel.textContent = state.isPaused ? 'Resume Recording' : 'Pause Recording';
+        pauseLabel.textContent = state.isPaused ? 'Resume recording' : 'Pause recording';
+
+        currentZoom = Number(state.zoomPercent) || 100;
+        zoomValue.textContent = `${currentZoom}%`;
 
         const height = measureHeight();
-        // Wait two animation frames so Chromium finishes compositing before main reveals the window
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             window.menuApi?.ready({ showId: state.showId, height });
@@ -368,11 +554,29 @@
       });
     }
 
-    document.querySelectorAll('.menu-item[data-action]').forEach((btn) => {
+    document.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
         window.menuApi.invokeAction(btn.dataset.action);
       });
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      currentZoom = Math.max(25, currentZoom - 10);
+      zoomValue.textContent = `${currentZoom}%`;
+      window.menuApi.invokeAction('zoomOut');
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      currentZoom = Math.min(300, currentZoom + 10);
+      zoomValue.textContent = `${currentZoom}%`;
+      window.menuApi.invokeAction('zoomIn');
+    });
+
+    zoomValue.addEventListener('click', () => {
+      currentZoom = 100;
+      zoomValue.textContent = '100%';
+      window.menuApi.invokeAction('zoomReset');
     });
 
     document.addEventListener('keydown', (e) => {
@@ -382,4 +586,5 @@
     });
   </script>
 </body>
+
 </html>

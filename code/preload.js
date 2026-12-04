@@ -116,5 +116,10 @@ contextBridge.exposeInMainWorld('api', {
     const handler = (event, data) => callback(data);
     ipcRenderer.on('browser:state', handler);
     return () => ipcRenderer.removeListener('browser:state', handler);
+  },
+  onViewFocused: (callback) => {
+    const handler = () => callback();
+    ipcRenderer.on('browser:viewFocused', handler);
+    return () => ipcRenderer.removeListener('browser:viewFocused', handler);
   }
 });

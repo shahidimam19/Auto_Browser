@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const urlInput = document.getElementById('url-input');
   const btnGo = document.getElementById('btn-go');
   const sslBadge = document.getElementById('ssl-badge');
-  const loadingSpinner = document.getElementById('loading-spinner');
   const btnDevtools = document.getElementById('btn-devtools');
   const btnOpenExternal = document.getElementById('btn-open-external');
 
@@ -358,8 +357,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Bounds Synchronization with WebContentsView
   // =========================================================================
   function isAnyModalOpen() {
-    return (!modalSessions.classList.contains('hidden')) || 
-           (!modalSettings.classList.contains('hidden'));
+    return (!modalSessions.classList.contains('hidden')) ||
+      (!modalSettings.classList.contains('hidden'));
   }
 
   function syncBrowserBounds() {
@@ -463,9 +462,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // =========================================================================
   // Browser Navigation
   // =========================================================================
+  let isEditingUrl = false;
+  let lastStateTabId = null;
+
   function doNavigate() {
     const val = urlInput.value.trim();
     if (val) {
+      isEditingUrl = false;
+      urlInput.blur();
       window.api.navigate(val);
     }
   }
@@ -473,7 +477,54 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnGo.addEventListener('click', doNavigate);
   urlInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') doNavigate();
+    if (e.key === 'Escape') {
+      isEditingUrl = false;
+      urlInput.blur();
+    }
   });
+  urlInput.addEventListener('input', () => {
+    isEditingUrl = true;
+  });
+
+  // Auto-select whole URL/text on click when input wasn't actively focused
+  let wasUrlFocused = false;
+  let urlDownX = 0;
+  let urlDownY = 0;
+  urlInput.addEventListener('mousedown', (e) => {
+    wasUrlFocused = (document.activeElement === urlInput);
+    urlDownX = e.clientX;
+    urlDownY = e.clientY;
+  });
+  urlInput.addEventListener('focus', () => {
+    if (urlInput.value) {
+      urlInput.select();
+    }
+  });
+  urlInput.addEventListener('mouseup', (e) => {
+    if (!wasUrlFocused && urlInput.value && Math.abs(e.clientX - urlDownX) < 5 && Math.abs(e.clientY - urlDownY) < 5) {
+      e.preventDefault();
+      urlInput.select();
+    }
+    wasUrlFocused = true;
+  });
+  urlInput.addEventListener('blur', () => {
+    isEditingUrl = false;
+    wasUrlFocused = false;
+  });
+  window.addEventListener('blur', () => {
+    isEditingUrl = false;
+    if (document.activeElement === urlInput) {
+      urlInput.blur();
+    }
+  });
+  if (window.api.onViewFocused) {
+    window.api.onViewFocused(() => {
+      isEditingUrl = false;
+      if (document.activeElement === urlInput) {
+        urlInput.blur();
+      }
+    });
+  }
 
   btnBack.addEventListener('click', () => window.api.goBack());
   btnForward.addEventListener('click', () => window.api.goForward());
@@ -481,6 +532,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnHome.addEventListener('click', async () => {
     const settings = await window.api.getSettings();
     if (!settings.homeUrl || settings.homeUrl === 'https://httpbin.org' || settings.homeUrl === 'auto://home') {
+      urlInput.value = '';
       window.api.navigate('auto://home');
     } else {
       window.api.navigate(settings.homeUrl);
@@ -496,12 +548,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Listen to browser state updates from main process
   window.api.onBrowserState((state) => {
     const isHome = state.url && (state.url.includes('home.html') || state.url === 'auto://home');
-    if (document.activeElement !== urlInput) {
-      urlInput.value = isHome ? 'auto://home' : (state.url || '');
+    const tabChanged = state.tabId && state.tabId !== lastStateTabId;
+    if (tabChanged) {
+      lastStateTabId = state.tabId;
+      isEditingUrl = false;
+    }
+
+    if (tabChanged || !isEditingUrl || document.activeElement !== urlInput) {
+      const nextVal = isHome ? '' : (state.url || '');
+      if (urlInput.value !== nextVal) {
+        urlInput.value = nextVal;
+        if (document.activeElement === urlInput && !isEditingUrl && nextVal) {
+          urlInput.select();
+        }
+      }
     }
     btnBack.disabled = !state.canGoBack;
     btnForward.disabled = !state.canGoForward;
-    loadingSpinner.classList.toggle('hidden', !state.isLoading);
 
     if (isHome) {
       sslBadge.className = 'ssl-indicator secure';
@@ -1085,7 +1148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         };
         scan(parsed);
-      } catch {}
+      } catch { }
     }
 
     return found;
@@ -1349,7 +1412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const parsed = JSON.parse(viewer.textContent);
       viewer.textContent = JSON.stringify(parsed, null, 2);
-    } catch {}
+    } catch { }
   });
 
   document.getElementById('btn-copy-payload').addEventListener('click', () => {
