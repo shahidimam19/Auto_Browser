@@ -6,5 +6,8 @@
   "redactHeaders": [],
   "homeUrl": "auto://home",
   "storageDir": "recordings",
-  "theme": "dark"
+  "searchEngine": "google",
+  "startupMode": "home",
+  "defaultZoom": 1,
+  "theme": "light"
 }

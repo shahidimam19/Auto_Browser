@@ -1,5 +1,5 @@
 // Stealth Preload for Auto_Browser tabs to bypass bot/automation detection
-const { webFrame } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const stealthInit = `
 (() => {
@@ -94,5 +94,37 @@ try {
   webFrame.executeJavaScript(stealthInit);
 } catch (err) {
   // Ignore stealth script errors
+}
+
+// Expose restricted bridges ONLY to Horizon internal UI pages loaded via local file://
+try {
+  const isLocalFile = window.location && window.location.protocol === 'file:';
+  const pathname = isLocalFile ? decodeURIComponent(window.location.pathname || '').replace(/\\/g, '/').toLowerCase() : '';
+
+  if (pathname.endsWith('/code/ui/settings.html')) {
+    contextBridge.exposeInMainWorld('horizonSettings', {
+      getSettings: () => ipcRenderer.invoke('settings:get'),
+      saveSettings: (partial) => ipcRenderer.invoke('settings:save', partial),
+      clearBrowsingData: (options) => ipcRenderer.invoke('browser:clearBrowsingData', options),
+      openRecordingsFolder: () => ipcRenderer.invoke('settings:openRecordingsFolder'),
+      getAboutInfo: () => ipcRenderer.invoke('app:getAboutInfo'),
+      onSettingsUpdated: (callback) => {
+        const handler = (event, data) => callback(data);
+        ipcRenderer.on('settings:updated', handler);
+        return () => ipcRenderer.removeListener('settings:updated', handler);
+      }
+    });
+  } else if (pathname.endsWith('/code/ui/home.html') || pathname.endsWith('/code/ui/how-it-works.html')) {
+    contextBridge.exposeInMainWorld('horizonHome', {
+      getSearchEngine: () => ipcRenderer.invoke('settings:getSearchEngine'),
+      onSettingsUpdated: (callback) => {
+        const handler = (event, data) => callback(data);
+        ipcRenderer.on('settings:updated', handler);
+        return () => ipcRenderer.removeListener('settings:updated', handler);
+      }
+    });
+  }
+} catch (err) {
+  // Ignore bridge exposure errors
 }
 

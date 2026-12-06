@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f8f9fa;
+      --bg-input: #eff3f8;
+      --bg-control: #f1f3f4;
+      --bg-control-hover: #e8eaed;
+      --bg-nav-active: #d3e3fd;
+      --text-primary: #1f1f1f;
+      --text-secondary: #5f6368;
+      --text-nav-active: #041e49;
+      --accent: #1a73e8;
+      --accent-hover: #1765cc;
+      --accent-text: #ffffff;
+      --border-color: #dadce0;
+      --divider: #eceff1;
+      --toggle-off: #80868b;
+      --toggle-on: #1a73e8;
+      --danger: #d93025;
+      --shadow-card: 0 1px 2px rgba(60, 64, 67, 0.08);
+      --shadow-dialog: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #181a1f;
+      --bg-surface: #20232a;
+      --bg-surface-hover: #262a33;
+      --bg-input: #2b2f3a;
+      --bg-control: #2d313c;
+      --bg-control-hover: #363b48;
+      --bg-nav-active: rgba(138, 180, 248, 0.18);
+      --text-primary: #e8eaed;
+      --text-secondary: #9aa0a6;
+      --text-nav-active: #a8c7fa;
+      --accent: #8ab4f8;
+      --accent-hover: #9fc2f9;
+      --accent-text: #0f172a;
+      --border-color: #353944;
+      --divider: #2e323c;
+      --toggle-off: #5f6368;
+      --toggle-on: #8ab4f8;
+      --danger: #f28b82;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-dialog: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 120px;
+      align-items: center;
+      padding: 0 24px;
+      background: var(--bg-page);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .topbar.scrolled {
+      border-bottom-color: var(--divider);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    #settings-search {
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      padding: 0 38px 0 42px;
+      font-size: 13.5px;
+      outline: none;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #settings-search::placeholder {
+      color: var(--text-secondary);
+    }
+
+    #settings-search:focus {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: var(--bg-control-hover);
+      color: var(--text-primary);
+    }
+
+    .save-status {
+      justify-self: end;
+      font-size: 12px;
+      color: var(--text-secondary);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-control);
+    }
+
+    .save-status.visible {
+      opacity: 1;
+    }
+
+    /* Main Shell */
+    .layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 16px;
+      padding: 12px 24px 64px;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .nav-item.active {
+      background: var(--bg-nav-active);
+      color: var(--text-nav-active);
+    }
+
+    .nav-item.active svg {
+      color: var(--accent);
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 10px 14px;
+    }
+
+    /* Settings Content Column */
+    .content-col {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-block.hidden {
+      display: none;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-left: 2px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      min-height: 58px;
+      transition: background 0.12s ease;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--divider);
+    }
+
+    .setting-row.clickable {
+      cursor: pointer;
+    }
+
+    .setting-row.clickable:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .setting-row.hidden {
+      display: none;
+    }
+
+    .setting-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .row-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .row-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Controls */
+    select.setting-select {
+      height: 32px;
+      min-width: 118px;
+      padding: 0 28px 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-control);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select.setting-select:hover {
+      background: var(--bg-control-hover);
+    }
+
+    select.setting-select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-control);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--toggle-off);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--toggle-on);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
+    /* Sub-rows & text inputs */
+    .sub-input-wrap {
+      padding: 0 18px 14px 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-input-wrap.hidden {
+      display: none;
+    }
+
+    .text-input {
+      flex: 1;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 0 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .text-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Radio group for On Startup */
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 18px;
+      cursor: pointer;
+    }
+
+    .radio-row + .radio-row {
+      border-top: 1px solid var(--divider);
+    }
+
+    .radio-row:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .radio-row input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* About Meta Grid */
+    .about-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Empty search state */
+    .empty-search {
+      display: none;
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+    }
+
+    .empty-search.visible {
+      display: block;
+    }
+
+    /* Clear Browsing Data Dialog */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow-dialog);
+      overflow: hidden;
+    }
+
+    .dialog-header {
+      padding: 18px 20px 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .dialog-body {
+      padding: 6px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-item:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .checkbox-item input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .dialog-footer {
+      padding: 12px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--divider);
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding-right: 0;
+      }
+      .nav-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+      </svg>
+      <span>Settings</span>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="M21 21l-4.35-4.35"></path>
+      </svg>
+      <input type="text" id="settings-search" placeholder="Search settings" autocomplete="off">
+      <button type="button" id="search-clear" class="search-clear" title="Clear search">&times;</button>
+    </div>
+
+    <div id="save-status" class="save-status">Saved</div>
+  </header>
+
+  <main class="layout">
+    <nav class="sidebar" aria-label="Settings sections">
+      <button type="button" class="nav-item active" data-target="section-privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Privacy and Security</span>
+      </button>
+      <button type="button" class="nav-item" data-target="section-recorder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="3.5" fill="currentColor"></circle>
+        </svg>
+        <span>Recorder and Capture</span>
+      </button>
+      <button type="button" class="nav-item" data-target="section-appearance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M12 2a10 10 0 1 0 10 10c0-1.1-.9-2-2-2h-2.5a1.5 1.5 0 0 1 0-3H20a2 2 0 0 0 2-2 10 10 0 0 0-10-3z"></path>
+          <circle cx="7.5" cy="10.5" r="1"></circle>
+          <circle cx="10.5" cy="7.5" r="1"></circle>
+          <circle cx="14.5" cy="7.5" r="1"></circle>
+        </svg>
+        <span>Appearance</span>
+      </button>
+      <button type="button" class="nav-item" data-target="section-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <span>Search Engine</span>
+      </button>
+      <button type="button" class="nav-item" data-target="section-startup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+        <span>On Startup</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button type="button" class="nav-item" data-target="section-about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>About Horizon</span>
+      </button>
+    </nav>
+
+    <div class="content-col">
+      <!-- Privacy and Security -->
+      <section class="section-block" id="section-privacy">
+        <h2 class="section-title">Privacy and Security</h2>
+        <div class="card">
+          <div class="setting-row clickable" id="row-clear-data" data-keywords="clear browsing data cache cookies storage site history">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Clear browsing data</div>
+                <div class="row-desc" id="clear-data-desc">Clear cookies, cache, and site storage</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="setting-row" data-keywords="redact privacy mask headers authorization cookies secrets tokens">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Redact sensitive headers</div>
+                <div class="row-desc">Mask authorization tokens and secrets in recorded sessions</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input type="checkbox" id="opt-redact-enabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sub-input-wrap hidden" id="redact-headers-wrap" data-keywords="redact headers list comma separated">
+            <input type="text" id="opt-redact-headers" class="text-input" placeholder="authorization, cookie, x-api-key">
+            <button type="button" id="btn-save-headers" class="btn">Apply</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recorder and Capture -->
+      <section class="section-block" id="section-recorder">
+        <h2 class="section-title">Recorder and Capture</h2>
+        <div class="card">
+          <div class="setting-row" data-keywords="auto record startup network capture session">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Auto-record on startup</div>
+                <div class="row-desc">Start capturing network requests automatically when Horizon launches</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input type="checkbox" id="opt-auto-record">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row" data-keywords="capture response bodies payload json html network">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Capture response bodies</div>
+                <div class="row-desc">Save HTTP response payloads inside session recordings</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input type="checkbox" id="opt-capture-bodies">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row" data-keywords="max body size limit mb payload">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Maximum response body size</div>
+                <div class="row-desc">Skip payloads larger than this limit to keep sessions fast</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <select id="opt-max-body-size" class="setting-select">
+                <option value="1">1 MB</option>
+                <option value="2">2 MB</option>
+                <option value="5">5 MB</option>
+                <option value="10">10 MB</option>
+                <option value="25">25 MB</option>
+                <option value="50">50 MB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-row" data-keywords="recordings folder storage directory open sessions">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Recordings storage location</div>
+                <div class="row-desc" id="storage-dir-desc">Open saved recordings folder on disk</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <button type="button" id="btn-open-recordings" class="btn">Open folder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appearance -->
+      <section class="section-block" id="section-appearance">
+        <h2 class="section-title">Appearance</h2>
+        <div class="card">
+          <div class="setting-row" data-keywords="theme light dark appearance mode color">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Theme</div>
+                <div class="row-desc" id="theme-desc">Light</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <select id="opt-theme" class="setting-select">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-row" data-keywords="page zoom scale font size percentage">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Page zoom</div>
+                <div class="row-desc">Default zoom factor applied to web pages</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <select id="opt-default-zoom" class="setting-select">
+                <option value="0.75">75%</option>
+                <option value="0.9">90%</option>
+                <option value="1">100%</option>
+                <option value="1.1">110%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search Engine -->
+      <section class="section-block" id="section-search">
+        <h2 class="section-title">Search Engine</h2>
+        <div class="card">
+          <div class="setting-row" data-keywords="search engine google duckduckgo bing brave address bar omnibox">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Search engine used in the address bar</div>
+                <div class="row-desc">Also used by the Horizon Home search bar</div>
+              </div>
+            </div>
+            <div class="row-control">
+              <select id="opt-search-engine" class="setting-select">
+                <option value="google">Google</option>
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="bing">Bing</option>
+                <option value="brave">Brave Search</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- On Startup -->
+      <section class="section-block" id="section-startup">
+        <h2 class="section-title">On Startup</h2>
+        <div class="card">
+          <label class="radio-row" data-keywords="on startup new tab home page launch">
+            <input type="radio" name="startupMode" value="home" id="radio-startup-home">
+            <div class="row-text">
+              <div class="row-title">Open the Horizon Home page</div>
+              <div class="row-desc">Launch with quick access and search</div>
+            </div>
+          </label>
+
+          <label class="radio-row" data-keywords="on startup specific page custom url homeUrl">
+            <input type="radio" name="startupMode" value="custom" id="radio-startup-custom">
+            <div class="row-text">
+              <div class="row-title">Open a specific page</div>
+              <div class="row-desc">Start Horizon on your chosen URL</div>
+            </div>
+          </label>
+
+          <div class="sub-input-wrap hidden" id="startup-url-wrap" data-keywords="startup url custom home">
+            <input type="text" id="opt-home-url" class="text-input" placeholder="https://example.com">
+            <button type="button" id="btn-save-home-url" class="btn">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Horizon -->
+      <section class="section-block" id="section-about">
+        <h2 class="section-title">About Horizon</h2>
+        <div class="card">
+          <div class="setting-row" data-keywords="about horizon browser version build">
+            <div class="setting-left">
+              <svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <div class="row-text">
+                <div class="row-title">Horizon Browser</div>
+                <div class="row-desc" id="about-platform">Windows desktop runtime</div>
+              </div>
+            </div>
+            <div class="about-value" id="about-version">--</div>
+          </div>
+
+          <div class="setting-row" data-keywords="chromium engine version">
+            <div class="setting-left">
+              <div class="row-text">
+                <div class="row-title">Chromium</div>
+                <div class="row-desc">Web rendering engine</div>
+              </div>
+            </div>
+            <div class="about-value" id="about-chromium">--</div>
+          </div>
+
+          <div class="setting-row" data-keywords="electron runtime version">
+            <div class="setting-left">
+              <div class="row-text">
+                <div class="row-title">Electron</div>
+                <div class="row-desc">Application shell runtime</div>
+              </div>
+            </div>
+            <div class="about-value" id="about-electron">--</div>
+          </div>
+
+          <div class="setting-row" data-keywords="node nodejs version">
+            <div class="setting-left">
+              <div class="row-text">
+                <div class="row-title">Node.js</div>
+                <div class="row-desc">Background automation runtime</div>
+              </div>
+            </div>
+            <div class="about-value" id="about-node">--</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="empty-search" class="empty-search">
+        No matching settings found for "<span id="empty-query"></span>"
+      </div>
+    </div>
+  </main>
+
+  <!-- Clear Browsing Data Modal -->
+  <div id="clear-dialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-dialog-title">
+    <div class="dialog">
+      <div class="dialog-header" id="clear-dialog-title">Clear browsing data</div>
+      <div class="dialog-body">
+        <label class="checkbox-item">
+          <input type="checkbox" id="chk-clear-cache" checked>
+          <div class="row-text">
+            <div class="row-title">Cached images and files</div>
+            <div class="row-desc">Frees up space; sites may reload assets cleanly</div>
+          </div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="chk-clear-cookies" checked>
+          <div class="row-text">
+            <div class="row-title">Cookies and other site data</div>
+            <div class="row-desc">Signs you out of most websites</div>
+          </div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="chk-clear-storage" checked>
+          <div class="row-text">
+            <div class="row-title">Hosted site storage</div>
+            <div class="row-desc">Clears LocalStorage, IndexedDB, and service workers</div>
+          </div>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btn-cancel-clear" class="btn">Cancel</button>
+        <button type="button" id="btn-confirm-clear" class="btn btn-primary">Clear data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const api = window.horizonSettings;
+      const htmlEl = document.documentElement;
+      const topbar = document.getElementById('topbar');
+      const saveStatus = document.getElementById('save-status');
+      const searchInput = document.getElementById('settings-search');
+      const searchClear = document.getElementById('search-clear');
+      const navItems = Array.from(document.querySelectorAll('.nav-item'));
+      const sections = Array.from(document.querySelectorAll('.section-block'));
+      const emptySearch = document.getElementById('empty-search');
+      const emptyQuery = document.getElementById('empty-query');
+
+      // Controls
+      const optRedactEnabled = document.getElementById('opt-redact-enabled');
+      const redactHeadersWrap = document.getElementById('redact-headers-wrap');
+      const optRedactHeaders = document.getElementById('opt-redact-headers');
+      const btnSaveHeaders = document.getElementById('btn-save-headers');
+
+      const optAutoRecord = document.getElementById('opt-auto-record');
+      const optCaptureBodies = document.getElementById('opt-capture-bodies');
+      const optMaxBodySize = document.getElementById('opt-max-body-size');
+      const btnOpenRecordings = document.getElementById('btn-open-recordings');
+      const storageDirDesc = document.getElementById('storage-dir-desc');
+
+      const optTheme = document.getElementById('opt-theme');
+      const themeDesc = document.getElementById('theme-desc');
+      const optDefaultZoom = document.getElementById('opt-default-zoom');
+      const optSearchEngine = document.getElementById('opt-search-engine');
+
+      const radioStartupHome = document.getElementById('radio-startup-home');
+      const radioStartupCustom = document.getElementById('radio-startup-custom');
+      const startupUrlWrap = document.getElementById('startup-url-wrap');
+      const optHomeUrl = document.getElementById('opt-home-url');
+      const btnSaveHomeUrl = document.getElementById('btn-save-home-url');
+
+      const rowClearData = document.getElementById('row-clear-data');
+      const clearDataDesc = document.getElementById('clear-data-desc');
+      const clearDialog = document.getElementById('clear-dialog');
+      const btnCancelClear = document.getElementById('btn-cancel-clear');
+      const btnConfirmClear = document.getElementById('btn-confirm-clear');
+      const chkClearCache = document.getElementById('chk-clear-cache');
+      const chkClearCookies = document.getElementById('chk-clear-cookies');
+      const chkClearStorage = document.getElementById('chk-clear-storage');
+
+      let saveTimer = null;
+
+      function showSavedBadge(label) {
+        saveStatus.textContent = label || 'Saved';
+        saveStatus.classList.add('visible');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveStatus.classList.remove('visible');
+        }, 1600);
+      }
+
+      function applyTheme(theme) {
+        const mode = theme === 'dark' ? 'dark' : 'light';
+        htmlEl.setAttribute('data-theme', mode);
+        themeDesc.textContent = mode === 'dark' ? 'Dark' : 'Light';
+      }
+
+      function applySettingsToForm(s) {
+        if (!s) return;
+        const theme = s.theme === 'dark' ? 'dark' : 'light';
+        applyTheme(theme);
+        optTheme.value = theme;
+
+        optRedactEnabled.checked = !!s.redactEnabled;
+        redactHeadersWrap.classList.toggle('hidden', !s.redactEnabled);
+        optRedactHeaders.value = Array.isArray(s.redactHeaders) ? s.redactHeaders.join(', ') : '';
+
+        optAutoRecord.checked = !!s.autoRecord;
+        optCaptureBodies.checked = s.captureBodies !== false;
+
+        const mb = Math.max(1, Math.round((Number(s.maxBodySizeBytes) || 5 * 1024 * 1024) / (1024 * 1024)));
+        const mbStr = String(mb);
+        if (!Array.from(optMaxBodySize.options).some((o) => o.value === mbStr)) {
+          const customOpt = document.createElement('option');
+          customOpt.value = mbStr;
+          customOpt.textContent = `${mbStr} MB`;
+          optMaxBodySize.appendChild(customOpt);
+        }
+        optMaxBodySize.value = mbStr;
+
+        if (s.storageDir) {
+          storageDirDesc.textContent = `Saved in ${s.storageDir}/ folder`;
+        }
+
+        const zoomVal = String(Number(s.defaultZoom) || 1);
+        if (Array.from(optDefaultZoom.options).some((o) => o.value === zoomVal)) {
+          optDefaultZoom.value = zoomVal;
+        } else {
+          optDefaultZoom.value = '1';
+        }
+
+        optSearchEngine.value = s.searchEngine || 'google';
+
+        const isCustomStartup = s.startupMode === 'custom';
+        radioStartupCustom.checked = isCustomStartup;
+        radioStartupHome.checked = !isCustomStartup;
+        startupUrlWrap.classList.toggle('hidden', !isCustomStartup);
+        optHomeUrl.value = (s.homeUrl && s.homeUrl !== 'auto://home') ? s.homeUrl : '';
+      }
+
+      async function savePartial(partial) {
+        if (!api) return;
+        try {
+          const updated = await api.saveSettings(partial);
+          applySettingsToForm(updated);
+          showSavedBadge('Saved');
+        } catch (err) {
+          console.error('Failed saving setting:', err);
+          showSavedBadge('Save failed');
+        }
+      }
+
+      // Bind inputs
+      optRedactEnabled.addEventListener('change', () => {
+        const enabled = optRedactEnabled.checked;
+        redactHeadersWrap.classList.toggle('hidden', !enabled);
+        savePartial({ redactEnabled: enabled });
+      });
+
+      const saveHeaders = () => {
+        const list = optRedactHeaders.value
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean);
+        savePartial({ redactHeaders: list });
+      };
+      btnSaveHeaders.addEventListener('click', saveHeaders);
+      optRedactHeaders.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveHeaders();
+      });
+
+      optAutoRecord.addEventListener('change', () => {
+        savePartial({ autoRecord: optAutoRecord.checked });
+      });
+
+      optCaptureBodies.addEventListener('change', () => {
+        savePartial({ captureBodies: optCaptureBodies.checked });
+      });
+
+      optMaxBodySize.addEventListener('change', () => {
+        const mb = Math.max(1, Number(optMaxBodySize.value) || 5);
+        savePartial({ maxBodySizeBytes: mb * 1024 * 1024 });
+      });
+
+      btnOpenRecordings.addEventListener('click', async () => {
+        if (!api) return;
+        await api.openRecordingsFolder();
+      });
+
+      optTheme.addEventListener('change', () => {
+        const theme = optTheme.value === 'dark' ? 'dark' : 'light';
+        applyTheme(theme);
+        savePartial({ theme });
+      });
+
+      optDefaultZoom.addEventListener('change', () => {
+        const factor = Number(optDefaultZoom.value) || 1;
+        savePartial({ defaultZoom: factor });
+      });
+
+      optSearchEngine.addEventListener('change', () => {
+        savePartial({ searchEngine: optSearchEngine.value });
+      });
+
+      radioStartupHome.addEventListener('change', () => {
+        if (radioStartupHome.checked) {
+          startupUrlWrap.classList.add('hidden');
+          savePartial({ startupMode: 'home' });
+        }
+      });
+
+      radioStartupCustom.addEventListener('change', () => {
+        if (radioStartupCustom.checked) {
+          startupUrlWrap.classList.remove('hidden');
+          const urlVal = optHomeUrl.value.trim();
+          savePartial({ startupMode: 'custom', homeUrl: urlVal || 'https://www.google.com' });
+        }
+      });
+
+      const saveStartupUrl = () => {
+        const urlVal = optHomeUrl.value.trim() || 'https://www.google.com';
+        optHomeUrl.value = urlVal;
+        savePartial({ startupMode: 'custom', homeUrl: urlVal });
+      };
+      btnSaveHomeUrl.addEventListener('click', saveStartupUrl);
+      optHomeUrl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveStartupUrl();
+      });
+
+      // Clear browsing data dialog
+      rowClearData.addEventListener('click', () => {
+        clearDialog.classList.add('open');
+      });
+      btnCancelClear.addEventListener('click', () => {
+        clearDialog.classList.remove('open');
+      });
+      clearDialog.addEventListener('click', (e) => {
+        if (e.target === clearDialog) clearDialog.classList.remove('open');
+      });
+      btnConfirmClear.addEventListener('click', async () => {
+        if (!api) return;
+        btnConfirmClear.disabled = true;
+        btnConfirmClear.textContent = 'Clearing...';
+        try {
+          const res = await api.clearBrowsingData({
+            cache: chkClearCache.checked,
+            cookies: chkClearCookies.checked,
+            storage: chkClearStorage.checked
+          });
+          clearDialog.classList.remove('open');
+          if (res && res.success) {
+            clearDataDesc.textContent = 'Browsing data cleared just now';
+            showSavedBadge('Cleared');
+          }
+        } finally {
+          btnConfirmClear.disabled = false;
+          btnConfirmClear.textContent = 'Clear data';
+        }
+      });
+
+      // Sidebar navigation scroll + active highlight
+      navItems.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.target;
+          const targetSection = document.getElementById(targetId);
+          if (!targetSection) return;
+          navItems.forEach((n) => n.classList.remove('active'));
+          btn.classList.add('active');
+          targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      window.addEventListener('scroll', () => {
+        topbar.classList.toggle('scrolled', window.scrollY > 4);
+      }, { passive: true });
+
+      // Search settings live filter
+      function filterSettings(query) {
+        const q = (query || '').trim().toLowerCase();
+        searchClear.classList.toggle('visible', q.length > 0);
+        let visibleSections = 0;
+
+        sections.forEach((sec) => {
+          const items = Array.from(sec.querySelectorAll('.setting-row, .radio-row'));
+          if (!q) {
+            sec.classList.remove('hidden');
+            items.forEach((el) => el.classList.remove('hidden'));
+            visibleSections++;
+            return;
+          }
+
+          const titleText = (sec.querySelector('.section-title')?.textContent || '').toLowerCase();
+          const sectionMatch = titleText.includes(q);
+          let matchedRows = 0;
+
+          items.forEach((el) => {
+            const haystack = `${el.textContent || ''} ${el.dataset.keywords || ''}`.toLowerCase();
+            const match = sectionMatch || haystack.includes(q);
+            el.classList.toggle('hidden', !match);
+            if (match) matchedRows++;
+          });
+
+          const showSection = matchedRows > 0;
+          sec.classList.toggle('hidden', !showSection);
+          if (showSection) visibleSections++;
+        });
+
+        redactHeadersWrap.classList.toggle(
+          'hidden',
+          !optRedactEnabled.checked || optRedactEnabled.closest('.setting-row')?.classList.contains('hidden')
+        );
+        startupUrlWrap.classList.toggle(
+          'hidden',
+          !radioStartupCustom.checked || radioStartupCustom.closest('.radio-row')?.classList.contains('hidden')
+        );
+
+        emptyQuery.textContent = query.trim();
+        emptySearch.classList.toggle('visible', Boolean(q) && visibleSections === 0);
+      }
+
+      searchInput.addEventListener('input', () => filterSettings(searchInput.value));
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        filterSettings('');
+        searchInput.focus();
+      });
+
+      // Hydrate on load
+      async function init() {
+        if (!api) return;
+        try {
+          const [loadedSettings, aboutInfo] = await Promise.all([
+            api.getSettings(),
+            api.getAboutInfo()
+          ]);
+          applySettingsToForm(loadedSettings);
+
+          if (aboutInfo) {
+            document.getElementById('about-version').textContent = `v${aboutInfo.version || '1.0.0'}`;
+            document.getElementById('about-chromium').textContent = aboutInfo.chromium || '--';
+            document.getElementById('about-electron').textContent = aboutInfo.electron || '--';
+            document.getElementById('about-node').textContent = aboutInfo.node || '--';
+            document.getElementById('about-platform').textContent = `Platform: ${aboutInfo.platform || ''}`;
+          }
+
+          if (typeof api.onSettingsUpdated === 'function') {
+            api.onSettingsUpdated((updated) => {
+              applySettingsToForm(updated);
+            });
+          }
+        } catch (err) {
+          console.error('Failed loading Horizon settings:', err);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,8 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, dialog, Menu, screen, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, dialog, Menu, screen, session, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const { pathToFileURL } = require('url');
 const NetworkRecorder = require('./recorder');
 const InteractionManager = require('./interaction');
 
@@ -16,6 +17,33 @@ const STANDARD_CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 app.userAgentFallback = STANDARD_CHROME_UA;
 
 const ROOT_DIR = path.resolve(__dirname, '..');
+const HOME_FILE_PATH = path.join(__dirname, 'ui', 'home.html');
+const SETTINGS_FILE_PATH = path.join(__dirname, 'ui', 'settings.html');
+const HOW_IT_WORKS_FILE_PATH = path.join(__dirname, 'ui', 'how-it-works.html');
+const HOME_FILE_URL = pathToFileURL(HOME_FILE_PATH).href.toLowerCase();
+const SETTINGS_FILE_URL = pathToFileURL(SETTINGS_FILE_PATH).href.toLowerCase();
+const HOW_IT_WORKS_FILE_URL = pathToFileURL(HOW_IT_WORKS_FILE_PATH).href.toLowerCase();
+
+const SEARCH_ENGINE_URLS = {
+  google: 'https://www.google.com/search?q=',
+  duckduckgo: 'https://duckduckgo.com/?q=',
+  bing: 'https://www.bing.com/search?q=',
+  brave: 'https://search.brave.com/search?q='
+};
+
+const DEFAULT_SETTINGS = {
+  autoRecord: false,
+  captureBodies: true,
+  maxBodySizeBytes: 5 * 1024 * 1024,
+  redactEnabled: false,
+  redactHeaders: [],
+  homeUrl: 'auto://home',
+  storageDir: 'recordings',
+  searchEngine: 'google',
+  startupMode: 'home',
+  defaultZoom: 1.0,
+  theme: 'light'
+};
 
 let mainWindow = null;
 const tabs = new Map(); // tabId -> { id, view, title, url, isLoading, canGoBack, canGoForward }
@@ -23,9 +51,41 @@ let activeTabId = null;
 let currentBrowserBounds = { x: 0, y: 0, width: 0, height: 0, hidden: false };
 let recorder = null;
 let interactionManager = null;
-let settings = {};
+let settings = { ...DEFAULT_SETTINGS };
 const settingsPath = path.join(ROOT_DIR, 'settings.json');
 let cachedActionRecorderScript = null;
+
+function normalizeInternalUrl(rawUrl) {
+  const val = String(rawUrl || '').trim();
+  const lower = val.toLowerCase();
+  if (!val) return '';
+  if (lower.startsWith(HOME_FILE_URL) || lower === 'auto://home' || lower === 'horizon://home' || lower === 'about:home') {
+    return 'auto://home';
+  }
+  if (lower.startsWith(SETTINGS_FILE_URL) || lower === 'horizon://settings' || lower === 'chrome://settings' || lower === 'auto://settings') {
+    return 'horizon://settings';
+  }
+  if (lower.startsWith(HOW_IT_WORKS_FILE_URL) || lower === 'horizon://how-it-works' || lower === 'auto://how-it-works' || lower === 'horizon://guide') {
+    return 'horizon://how-it-works';
+  }
+  return val;
+}
+
+function isInternalPageUrl(rawUrl) {
+  const norm = normalizeInternalUrl(rawUrl);
+  return norm === 'auto://home' || norm === 'horizon://settings' || norm === 'horizon://how-it-works';
+}
+
+function isTrustedInternalSender(event, { allowHome = false } = {}) {
+  if (!event || !event.sender) return false;
+  if (mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents) {
+    return true;
+  }
+  const frameUrl = String(event.senderFrame?.url || event.sender.getURL?.() || '').toLowerCase();
+  if (frameUrl.startsWith(SETTINGS_FILE_URL)) return true;
+  if (allowHome && (frameUrl.startsWith(HOME_FILE_URL) || frameUrl.startsWith(HOW_IT_WORKS_FILE_URL))) return true;
+  return false;
+}
 
 /**
  * Load templates/action-recorder.js from disk (cached).
@@ -91,24 +151,57 @@ function handleActionPayloadJson(jsonStr, tabId) {
 function loadSettings() {
   try {
     if (fs.existsSync(settingsPath)) {
-      settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+      const parsed = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+      settings = { ...DEFAULT_SETTINGS, ...parsed };
+    } else {
+      settings = { ...DEFAULT_SETTINGS };
     }
   } catch (e) {
     console.error('Failed reading settings.json:', e);
-    settings = {
-      autoRecord: false,
-      captureBodies: true,
-      maxBodySizeBytes: 5242880,
-      redactEnabled: false,
-      redactHeaders: [],
-      homeUrl: 'auto://home',
-      storageDir: 'recordings'
-    };
+    settings = { ...DEFAULT_SETTINGS };
+  }
+  try {
+    nativeTheme.themeSource = settings.theme === 'dark' ? 'dark' : 'light';
+  } catch (e) {}
+}
+
+function applyDefaultZoomToWebTabs(zoomFactor) {
+  const factor = Math.max(0.25, Math.min(3.0, Number(zoomFactor) || 1.0));
+  for (const tab of tabs.values()) {
+    if (!tab.view || tab.view.webContents.isDestroyed()) continue;
+    const norm = normalizeInternalUrl(tab.view.webContents.getURL() || tab.url);
+    if (!isInternalPageUrl(norm)) {
+      try {
+        tab.view.webContents.setZoomFactor(factor);
+      } catch (e) { }
+    }
+  }
+}
+
+function getTitleBarOverlayOptions(theme) {
+  return theme === 'light'
+    ? { color: '#dee1e6', symbolColor: '#444746', height: 30 }
+    : { color: '#0b111e', symbolColor: '#94a3b8', height: 30 };
+}
+
+function applyWindowTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  try {
+    nativeTheme.themeSource = mode;
+  } catch (e) { }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      mainWindow.setBackgroundColor(mode === 'light' ? '#ffffff' : '#0d1117');
+      mainWindow.setTitleBarOverlay(getTitleBarOverlayOptions(mode));
+    } catch (e) { }
+  }
+  if (menuWindow && !menuWindow.isDestroyed()) {
+    menuWindow.webContents.send('menu:theme', mode);
   }
 }
 
 function saveSettings(newSettings) {
-  settings = Object.assign(settings, newSettings);
+  settings = Object.assign({ ...DEFAULT_SETTINGS }, settings, newSettings);
   try {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
   } catch (e) {
@@ -116,6 +209,22 @@ function saveSettings(newSettings) {
   }
   if (recorder) {
     recorder.settings = Object.assign(recorder.settings, settings);
+  }
+  if (newSettings && newSettings.defaultZoom !== undefined) {
+    applyDefaultZoomToWebTabs(settings.defaultZoom);
+  }
+  if (newSettings && newSettings.theme !== undefined) {
+    applyWindowTheme(settings.theme);
+  }
+  sendToUI('settings:updated', settings);
+  for (const tab of tabs.values()) {
+    if (!tab.view || tab.view.webContents.isDestroyed()) continue;
+    const liveUrl = tab.view.webContents.getURL() || tab.url;
+    if (isInternalPageUrl(liveUrl)) {
+      try {
+        tab.view.webContents.send('settings:updated', settings);
+      } catch (e) { }
+    }
   }
 }
 
@@ -138,10 +247,16 @@ function getActiveTab() {
 function getTabsSummary() {
   const list = [];
   for (const [id, tab] of tabs.entries()) {
+    const normUrl = normalizeInternalUrl(tab.url || '');
+    const defaultTitle = normUrl === 'auto://home'
+      ? 'Home'
+      : (normUrl === 'horizon://settings'
+        ? 'Settings'
+        : (normUrl === 'horizon://how-it-works' ? 'How Horizon Works' : normUrl));
     list.push({
       id: tab.id,
-      title: tab.title || (tab.url === 'auto://home' ? 'Home' : tab.url) || 'New Tab',
-      url: tab.url || '',
+      title: tab.title || defaultTitle || 'New Tab',
+      url: normUrl,
       isLoading: !!tab.isLoading,
       isActive: id === activeTabId
     });
@@ -158,7 +273,8 @@ function broadcastBrowserState() {
   if (!activeTab || !mainWindow || activeTab.view.webContents.isDestroyed()) return;
   const wc = activeTab.view.webContents;
   const wcUrl = wc.getURL();
-  const resolvedUrl = (wcUrl && wcUrl !== 'about:blank') ? wcUrl : (activeTab.url || '');
+  const rawUrl = (wcUrl && wcUrl !== 'about:blank') ? wcUrl : (activeTab.url || '');
+  const resolvedUrl = normalizeInternalUrl(rawUrl);
   sendToUI('browser:state', {
     tabId: activeTab.id,
     url: resolvedUrl,
@@ -195,7 +311,7 @@ async function attachCDP(webContents) {
             if (postDataRes && postDataRes.postData) {
               params.request.postData = postDataRes.postData;
             }
-          } catch (e) {}
+          } catch (e) { }
         }
         if (params.request.url && params.request.url.startsWith('tel:')) {
           const phone = params.request.url.replace(/^tel:\+?/, '').trim();
@@ -323,7 +439,7 @@ async function attachCDP(webContents) {
               expression: actionRecorderSource
             });
           }
-        } catch (evalErr) {}
+        } catch (evalErr) { }
       }
     } catch (e) {
       console.warn('DOM/Runtime enable notice:', e.message);
@@ -333,6 +449,50 @@ async function attachCDP(webContents) {
   } catch (err) {
     console.error('Error attaching CDP:', err);
   }
+}
+
+function openSettingsTab() {
+  if (!mainWindow) return null;
+  for (const [id, tab] of tabs.entries()) {
+    const liveUrl = tab.view && !tab.view.webContents.isDestroyed() ? tab.view.webContents.getURL() : '';
+    if (normalizeInternalUrl(tab.url || liveUrl) === 'horizon://settings') {
+      switchTab(id);
+      return id;
+    }
+  }
+  return createTab('horizon://settings');
+}
+
+function loadTargetIntoWebContents(wc, rawInput) {
+  const target = String(rawInput || '').trim();
+  const lower = target.toLowerCase();
+  const norm = normalizeInternalUrl(target);
+
+  if (!target || norm === 'auto://home' || lower === 'about:blank' || lower === 'https://httpbin.org') {
+    wc.loadFile(HOME_FILE_PATH);
+    return;
+  }
+
+  if (norm === 'horizon://settings') {
+    wc.loadFile(SETTINGS_FILE_PATH);
+    return;
+  }
+
+  if (norm === 'horizon://how-it-works' && !lower.includes('#')) {
+    wc.loadFile(HOW_IT_WORKS_FILE_PATH);
+    return;
+  }
+
+  let finalUrl = target;
+  if (!/^https?:\/\//i.test(finalUrl) && !/^file:\/\//i.test(finalUrl)) {
+    if (finalUrl.includes('.') && !finalUrl.includes(' ')) {
+      finalUrl = 'https://' + finalUrl;
+    } else {
+      const searchBase = SEARCH_ENGINE_URLS[settings.searchEngine] || SEARCH_ENGINE_URLS.google;
+      finalUrl = `${searchBase}${encodeURIComponent(finalUrl)}`;
+    }
+  }
+  wc.loadURL(finalUrl);
 }
 
 function createTab(initialUrl = 'auto://home') {
@@ -373,7 +533,7 @@ function createTab(initialUrl = 'auto://home') {
     id: tabId,
     view: view,
     title: 'New Tab',
-    url: initialUrl || 'auto://home',
+    url: normalizeInternalUrl(initialUrl) || 'auto://home',
     isLoading: true,
     canGoBack: false,
     canGoForward: false
@@ -479,22 +639,22 @@ function createTab(initialUrl = 'auto://home') {
     }
   });
 
-  // Load URL
-  const homeFile = path.join(__dirname, 'ui', 'home.html');
-  const targetUrl = (initialUrl || '').trim();
-  if (!targetUrl || targetUrl === 'auto://home' || targetUrl === 'about:home' || targetUrl === 'about:blank' || targetUrl === 'https://httpbin.org') {
-    bwc.loadFile(homeFile);
-  } else {
-    let finalUrl = targetUrl;
-    if (!/^https?:\/\//i.test(finalUrl) && !/^file:\/\//i.test(finalUrl)) {
-      if (finalUrl.includes('.') && !finalUrl.includes(' ')) {
-        finalUrl = 'https://' + finalUrl;
-      } else {
-        finalUrl = `https://www.google.com/search?q=${encodeURIComponent(finalUrl)}`;
+  bwc.on('dom-ready', () => {
+    const liveUrl = bwc.getURL() || tabObj.url;
+    if (isInternalPageUrl(liveUrl)) {
+      if (Math.abs(bwc.getZoomFactor() - 1.0) > 0.01) {
+        bwc.setZoomFactor(1.0);
+      }
+    } else if (!tabObj.hasManualZoom) {
+      const targetZoom = Math.max(0.25, Math.min(3.0, Number(settings.defaultZoom) || 1.0));
+      if (Math.abs(bwc.getZoomFactor() - targetZoom) > 0.01) {
+        bwc.setZoomFactor(targetZoom);
       }
     }
-    bwc.loadURL(finalUrl);
-  }
+  });
+
+  // Load URL
+  loadTargetIntoWebContents(bwc, initialUrl);
 
   switchTab(tabId);
   return tabId;
@@ -590,14 +750,10 @@ function createMainWindow() {
     minHeight: 400,
     center: true,
     title: 'Horizon - Custom Chromium Browser & Network Recorder',
-    backgroundColor: '#0d1117',
+    backgroundColor: settings.theme === 'light' ? '#ffffff' : '#0d1117',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: {
-      color: '#0b111e',
-      symbolColor: '#94a3b8',
-      height: 30
-    },
+    titleBarOverlay: getTitleBarOverlayOptions(settings.theme),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -623,11 +779,15 @@ function createMainWindow() {
     requestHeaders['sec-ch-ua'] = `"Google Chrome";v="${CHROME_MAJOR}", "Chromium";v="${CHROME_MAJOR}", "Not_A Brand";v="24"`;
     requestHeaders['sec-ch-ua-mobile'] = '?0';
     requestHeaders['sec-ch-ua-platform'] = '"Windows"';
+    requestHeaders['sec-ch-prefers-color-scheme'] = settings.theme === 'dark' ? 'dark' : 'light';
     callback({ cancel: false, requestHeaders });
   });
 
   // Create initial tab
-  createTab(settings.homeUrl || 'auto://home');
+  const initialStartupUrl = (settings.startupMode === 'custom' && settings.homeUrl)
+    ? settings.homeUrl
+    : 'auto://home';
+  createTab(initialStartupUrl);
 
   // Load UI into mainWindow
   mainWindow.loadFile(path.join(__dirname, 'ui', 'index.html'));
@@ -680,6 +840,10 @@ ipcMain.handle('tabs:create', (event, url) => {
   return createTab(url || 'auto://home');
 });
 
+ipcMain.handle('tabs:openSettings', () => {
+  return openSettingsTab();
+});
+
 ipcMain.handle('tabs:switch', (event, tabId) => {
   switchTab(tabId);
   return true;
@@ -716,13 +880,8 @@ ipcMain.handle('browser:updateBounds', (event, bounds) => {
 ipcMain.handle('browser:navigate', async (event, inputUrl) => {
   const activeTab = getActiveTab();
   if (!activeTab) return;
-  let target = (inputUrl || '').trim();
+  const target = (inputUrl || '').trim();
   if (!target) return;
-
-  if (target === 'auto://home' || target === 'about:home' || target === 'about:blank') {
-    activeTab.view.webContents.loadFile(path.join(__dirname, 'ui', 'home.html'));
-    return;
-  }
 
   if (target.toLowerCase().startsWith('javascript:')) {
     const code = target.slice(11);
@@ -734,14 +893,7 @@ ipcMain.handle('browser:navigate', async (event, inputUrl) => {
     }
   }
 
-  if (!/^https?:\/\//i.test(target) && !/^file:\/\//i.test(target)) {
-    if (target.includes('.') && !target.includes(' ')) {
-      target = 'https://' + target;
-    } else {
-      target = `https://www.google.com/search?q=${encodeURIComponent(target)}`;
-    }
-  }
-  activeTab.view.webContents.loadURL(target);
+  loadTargetIntoWebContents(activeTab.view.webContents, target);
 });
 
 ipcMain.handle('browser:executeScript', async (event, script) => {
@@ -895,14 +1047,92 @@ ipcMain.handle('recorder:exportHAR', (event, sessionId) => {
 });
 
 // Settings Handlers
-ipcMain.handle('settings:get', () => {
+ipcMain.handle('settings:get', (event) => {
+  if (!isTrustedInternalSender(event)) {
+    throw new Error('Unauthorized settings access');
+  }
   loadSettings();
   return settings;
 });
 
 ipcMain.handle('settings:save', (event, newSettings) => {
+  if (!isTrustedInternalSender(event)) {
+    throw new Error('Unauthorized settings write');
+  }
+  if (newSettings && newSettings.defaultZoom !== undefined) {
+    for (const tab of tabs.values()) {
+      tab.hasManualZoom = false;
+    }
+  }
   saveSettings(newSettings);
   return settings;
+});
+
+ipcMain.handle('settings:getSearchEngine', (event) => {
+  if (!isTrustedInternalSender(event, { allowHome: true })) {
+    throw new Error('Unauthorized settings access');
+  }
+  loadSettings();
+  const key = settings.searchEngine || 'google';
+  return {
+    key,
+    searchUrl: SEARCH_ENGINE_URLS[key] || SEARCH_ENGINE_URLS.google,
+    theme: settings.theme === 'dark' ? 'dark' : 'light'
+  };
+});
+
+ipcMain.handle('browser:clearBrowsingData', async (event, options = {}) => {
+  if (!isTrustedInternalSender(event)) {
+    throw new Error('Unauthorized browsing data clear');
+  }
+  const { cache = true, cookies = true, storage = true } = options || {};
+  try {
+    if (cache) {
+      await session.defaultSession.clearCache();
+    }
+    const storages = [];
+    if (cookies) storages.push('cookies');
+    if (storage) {
+      storages.push('localstorage', 'indexdb', 'serviceworkers', 'cachestorage', 'websql');
+    }
+    if (storages.length > 0) {
+      await session.defaultSession.clearStorageData({ storages });
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('settings:openRecordingsFolder', async (event) => {
+  if (!isTrustedInternalSender(event)) {
+    throw new Error('Unauthorized folder open');
+  }
+  const recordingsDir = path.join(ROOT_DIR, settings.storageDir || 'recordings');
+  try {
+    if (!fs.existsSync(recordingsDir)) {
+      fs.mkdirSync(recordingsDir, { recursive: true });
+    }
+    const openErr = await shell.openPath(recordingsDir);
+    if (openErr) return { success: false, error: openErr };
+    return { success: true, path: recordingsDir };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('app:getAboutInfo', (event) => {
+  if (!isTrustedInternalSender(event, { allowHome: true })) {
+    throw new Error('Unauthorized app info access');
+  }
+  return {
+    name: 'Horizon Browser',
+    version: app.getVersion(),
+    electron: process.versions.electron || '',
+    chromium: process.versions.chrome || '',
+    node: process.versions.node || '',
+    platform: `${process.platform} (${process.arch})`
+  };
 });
 
 // Element Interaction & Button Control IPC Handlers
@@ -989,17 +1219,17 @@ ipcMain.handle('interaction:evaluate', async (event, expression) => {
 // Chrome 3-Dots Custom Floating Menu Window (Renders above WebContentsView)
 let menuWindow = null;
 let lastMenuCloseTime = 0;
-let measuredMenuHeight = 560;
+let measuredMenuHeight = 510;
 let currentMenuShowId = 0;
 let lastRevealedShowId = 0;
 let pendingMenuBounds = null;
-const MENU_WINDOW_WIDTH = 300;
+const MENU_WINDOW_WIDTH = 282;
 
 function hideMenuWindow() {
   currentMenuShowId++;
   pendingMenuBounds = null;
   if (menuWindow && !menuWindow.isDestroyed()) {
-    try { menuWindow.setOpacity(0); } catch (e) {}
+    try { menuWindow.setOpacity(0); } catch (e) { }
     if (menuWindow.isVisible()) {
       menuWindow.hide();
       lastMenuCloseTime = Date.now();
@@ -1088,6 +1318,7 @@ ipcMain.on('menu:invokeAction', (event, action) => {
       if (action === 'zoomIn') factor = Math.min(3.0, Math.round((factor + 0.1) * 10) / 10);
       else if (action === 'zoomOut') factor = Math.max(0.25, Math.round((factor - 0.1) * 10) / 10);
       else factor = 1.0;
+      activeTab.hasManualZoom = true;
       wc.setZoomFactor(factor);
     }
     return;
@@ -1110,6 +1341,9 @@ ipcMain.on('menu:invokeAction', (event, action) => {
       }
       break;
     }
+    case 'openSettings':
+      openSettingsTab();
+      break;
     case 'toggleFullscreen':
       mainWindow.setFullScreen(!mainWindow.isFullScreen());
       break;
@@ -1168,6 +1402,7 @@ ipcMain.handle('app:showMenu', async (event, payload = {}) => {
   mainWindow.webContents.send('menu:state', 'opened');
   win.webContents.send('menu:updateState', {
     ...payload,
+    theme: settings.theme === 'light' ? 'light' : 'dark',
     zoomPercent: Math.round(zoomFactor * 100),
     showId
   });

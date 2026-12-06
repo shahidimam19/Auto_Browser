@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('api', {
   // Tab Management
   tabs: {
     create: (url) => ipcRenderer.invoke('tabs:create', url),
+    openSettings: () => ipcRenderer.invoke('tabs:openSettings'),
     switch: (tabId) => ipcRenderer.invoke('tabs:switch', tabId),
     close: (tabId) => ipcRenderer.invoke('tabs:close', tabId),
     getAll: () => ipcRenderer.invoke('tabs:getAll'),
@@ -14,6 +15,7 @@ contextBridge.exposeInMainWorld('api', {
     }
   },
   createTab: (url) => ipcRenderer.invoke('tabs:create', url),
+  openSettingsTab: () => ipcRenderer.invoke('tabs:openSettings'),
   switchTab: (tabId) => ipcRenderer.invoke('tabs:switch', tabId),
   closeTab: (tabId) => ipcRenderer.invoke('tabs:close', tabId),
   onTabsUpdated: (callback) => {
@@ -51,6 +53,11 @@ contextBridge.exposeInMainWorld('api', {
   // Settings
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),
+  onSettingsUpdated: (callback) => {
+    const handler = (event, data) => callback(data);
+    ipcRenderer.on('settings:updated', handler);
+    return () => ipcRenderer.removeListener('settings:updated', handler);
+  },
 
   // Chrome 3-Dots App Menu
   showMenu: (options) => ipcRenderer.invoke('app:showMenu', options),

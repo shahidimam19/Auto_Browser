@@ -1,5 +1,20 @@
 // Auto_Browser Application Logic
 document.addEventListener('DOMContentLoaded', async () => {
+  function applyShellTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+  }
+
+  if (window.api && typeof window.api.getSettings === 'function') {
+    window.api.getSettings().then((s) => {
+      applyShellTheme(s?.theme || 'light');
+    }).catch(() => {});
+  }
+  if (window.api && typeof window.api.onSettingsUpdated === 'function') {
+    window.api.onSettingsUpdated((s) => {
+      applyShellTheme(s?.theme || 'light');
+    });
+  }
+
   // Elements: Multi-Tab Strip
   const tabList = document.getElementById('tab-list');
   const btnNewTab = document.getElementById('btn-new-tab');
@@ -74,17 +89,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnDismissSessions = document.getElementById('btn-dismiss-sessions');
   const sessionsList = document.getElementById('sessions-list');
   const btnOpenRecordingsDir = document.getElementById('btn-open-recordings-dir');
-
-  const modalSettings = document.getElementById('modal-settings');
-  const btnCloseSettings = document.getElementById('btn-close-settings');
-  const btnCancelSettings = document.getElementById('btn-cancel-settings');
-  const btnSaveSettings = document.getElementById('btn-save-settings');
-  const settingAutoRecord = document.getElementById('setting-auto-record');
-  const settingCaptureBodies = document.getElementById('setting-capture-bodies');
-  const settingMaxBodySize = document.getElementById('setting-max-body-size');
-  const settingRedactHeaders = document.getElementById('setting-redact-headers');
-  const settingRedactEnabled = document.getElementById('setting-redact-enabled');
-  const settingHomeUrl = document.getElementById('setting-home-url');
 
   // Auth & Token elements
   const tabAuthBadge = document.getElementById('tab-auth-badge');
@@ -202,7 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           btnClear?.click();
           break;
         case 'openSettings':
-          btnSettings?.click();
+          window.api?.openSettingsTab?.();
           break;
       }
     });
@@ -293,11 +297,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       tabEl.className = `tab-item ${tab.isActive ? 'active' : ''}`;
       tabEl.dataset.tabId = tab.id;
 
+      const isSettingsTab = tab.url === 'horizon://settings';
+      const isHowItWorksTab = tab.url === 'horizon://how-it-works';
+      const gearSvg = '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
+      const guideSvg = '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
+      const globeSvg = '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>';
+
       const iconHtml = tab.isLoading
         ? '<div class="tab-spinner"></div>'
-        : '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>';
+        : (isSettingsTab ? gearSvg : (isHowItWorksTab ? guideSvg : globeSvg));
 
-      const displayTitle = tab.title || (tab.url === 'auto://home' ? 'Home' : tab.url) || 'New Tab';
+      const displayTitle = tab.title || (tab.url === 'auto://home' ? 'Home' : (isSettingsTab ? 'Settings' : (isHowItWorksTab ? 'How Horizon Works' : tab.url))) || 'New Tab';
 
       tabEl.innerHTML = `
         <span class="tab-favicon">${iconHtml}</span>
@@ -357,8 +367,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Bounds Synchronization with WebContentsView
   // =========================================================================
   function isAnyModalOpen() {
-    return (!modalSessions.classList.contains('hidden')) ||
-      (!modalSettings.classList.contains('hidden'));
+    return !modalSessions.classList.contains('hidden');
   }
 
   function syncBrowserBounds() {
@@ -531,11 +540,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnReload.addEventListener('click', () => window.api.reload());
   btnHome.addEventListener('click', async () => {
     const settings = await window.api.getSettings();
-    if (!settings.homeUrl || settings.homeUrl === 'https://httpbin.org' || settings.homeUrl === 'auto://home') {
+    if (settings.startupMode === 'custom' && settings.homeUrl && settings.homeUrl !== 'auto://home') {
+      window.api.navigate(settings.homeUrl);
+    } else {
       urlInput.value = '';
       window.api.navigate('auto://home');
-    } else {
-      window.api.navigate(settings.homeUrl);
     }
   });
   btnDevtools.addEventListener('click', () => window.api.openDevTools());
@@ -548,6 +557,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Listen to browser state updates from main process
   window.api.onBrowserState((state) => {
     const isHome = state.url && (state.url.includes('home.html') || state.url === 'auto://home');
+    const isSettings = state.url && (state.url.includes('settings.html') || state.url === 'horizon://settings');
+    const isHowItWorks = state.url && (state.url.includes('how-it-works.html') || state.url === 'horizon://how-it-works');
     const tabChanged = state.tabId && state.tabId !== lastStateTabId;
     if (tabChanged) {
       lastStateTabId = state.tabId;
@@ -555,7 +566,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (tabChanged || !isEditingUrl || document.activeElement !== urlInput) {
-      const nextVal = isHome ? '' : (state.url || '');
+      const nextVal = isHome
+        ? ''
+        : (isSettings ? 'horizon://settings' : (isHowItWorks ? 'horizon://how-it-works' : (state.url || '')));
       if (urlInput.value !== nextVal) {
         urlInput.value = nextVal;
         if (document.activeElement === urlInput && !isEditingUrl && nextVal) {
@@ -569,6 +582,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isHome) {
       sslBadge.className = 'ssl-indicator secure';
       sslBadge.title = 'Horizon Internal Home';
+    } else if (isSettings) {
+      sslBadge.className = 'ssl-indicator secure';
+      sslBadge.title = 'Horizon Settings';
+    } else if (isHowItWorks) {
+      sslBadge.className = 'ssl-indicator secure';
+      sslBadge.title = 'Horizon Guide';
     } else if (state.url && state.url.startsWith('https://')) {
       sslBadge.className = 'ssl-indicator secure';
       sslBadge.title = 'Secure HTTPS Connection';
@@ -1543,47 +1562,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // =========================================================================
-  // Settings & Redaction Modal
+  // Settings Tab Trigger
   // =========================================================================
-  btnSettings.addEventListener('click', async () => {
-    const s = await window.api.getSettings();
-    settingAutoRecord.checked = !!s.autoRecord;
-    settingCaptureBodies.checked = !!s.captureBodies;
-    settingMaxBodySize.value = Math.round((s.maxBodySizeBytes || 5242880) / (1024 * 1024));
-    settingRedactEnabled.checked = !!s.redactEnabled;
-    settingRedactHeaders.value = (s.redactHeaders || []).join(', ');
-    settingHomeUrl.value = s.homeUrl || 'auto://home';
-    modalSettings.classList.remove('hidden');
-    syncBrowserBounds();
-  });
-
-  btnCloseSettings.addEventListener('click', () => {
-    modalSettings.classList.add('hidden');
-    syncBrowserBounds();
-  });
-  btnCancelSettings.addEventListener('click', () => {
-    modalSettings.classList.add('hidden');
-    syncBrowserBounds();
-  });
-  modalSettings.addEventListener('click', (e) => {
-    if (e.target === modalSettings) {
-      modalSettings.classList.add('hidden');
-      syncBrowserBounds();
-    }
-  });
-
-  btnSaveSettings.addEventListener('click', async () => {
-    const newSettings = {
-      autoRecord: settingAutoRecord.checked,
-      captureBodies: settingCaptureBodies.checked,
-      maxBodySizeBytes: parseInt(settingMaxBodySize.value, 10) * 1024 * 1024,
-      redactEnabled: settingRedactEnabled.checked,
-      redactHeaders: settingRedactHeaders.value.split(',').map(h => h.trim().toLowerCase()).filter(Boolean),
-      homeUrl: settingHomeUrl.value.trim()
-    };
-    await window.api.saveSettings(newSettings);
-    modalSettings.classList.add('hidden');
-    syncBrowserBounds();
+  btnSettings?.addEventListener('click', () => {
+    window.api?.openSettingsTab?.();
   });
 
   // =========================================================================

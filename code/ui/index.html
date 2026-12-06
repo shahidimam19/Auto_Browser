@@ -526,56 +526,6 @@
       </div>
     </div>
 
-    <!-- Modal: Settings & Privacy Redaction -->
-    <div id="modal-settings" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>Recorder & Privacy Settings</h3>
-          <button id="btn-close-settings" class="modal-close">&times;</button>
-        </div>
-        <div class="modal-body settings-grid">
-          <div class="setting-item">
-            <label class="setting-title">Auto-Record on Startup</label>
-            <p class="setting-hint">Automatically begin recording network requests when launching Horizon.</p>
-            <input type="checkbox" id="setting-auto-record" />
-          </div>
-
-          <div class="setting-item">
-            <label class="setting-title">Capture Response Bodies</label>
-            <p class="setting-hint">Save response bodies to disk in <code>bodies/</code> folder via DevTools Protocol.</p>
-            <input type="checkbox" id="setting-capture-bodies" />
-          </div>
-
-          <div class="setting-item">
-            <label class="setting-title">Max Body Capture Size (MB)</label>
-            <p class="setting-hint">Skip capturing bodies larger than this threshold to conserve memory.</p>
-            <input type="number" id="setting-max-body-size" min="1" max="50" value="5" />
-          </div>
-
-          <div class="setting-item">
-            <label class="setting-title">Redact Sensitive Headers & Auth Tokens</label>
-            <p class="setting-hint">When enabled, headers matching the list below are replaced with <code>[REDACTED]</code>. Leave unchecked to capture all auth tokens, cookies, and keys in full.</p>
-            <input type="checkbox" id="setting-redact-enabled" />
-          </div>
-
-          <div class="setting-item">
-            <label class="setting-title">Sensitive Headers to Redact (if enabled)</label>
-            <p class="setting-hint">Headers replaced with <code>[REDACTED]</code> before saving to disk (comma separated).</p>
-            <input type="text" id="setting-redact-headers" placeholder="authorization, cookie, set-cookie, x-api-key, x-auth-token" />
-          </div>
-
-          <div class="setting-item">
-            <label class="setting-title">Default Home URL</label>
-            <input type="text" id="setting-home-url" value="https://httpbin.org" />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button id="btn-cancel-settings" class="btn-secondary">Cancel</button>
-          <button id="btn-save-settings" class="btn-primary">Save Settings</button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <script src="app.js"></script>

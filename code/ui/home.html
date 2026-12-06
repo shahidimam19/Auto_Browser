@@ -97,7 +97,73 @@
       padding: 16px 28px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .top-nav-link:hover {
+      background: #f1f5f9;
+      border-color: var(--card-hover-border);
+      color: var(--text-main);
+    }
+
+    html[data-theme="dark"] .top-nav-link {
+      background: #111827;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+
+    html[data-theme="dark"] .top-nav-link:hover {
+      background: #162033;
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+
+    .banner-pill {
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-decoration: none;
+    }
+
+    .banner-pill:hover {
+      transform: translateY(-1px);
+      border-color: #10b981;
+      box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.16);
+    }
+
+    .banner-cta {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #059669;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .banner-cta {
+      color: #34d399;
     }
 
     .brand-top {
@@ -338,6 +404,42 @@
       font-weight: 400;
     }
 
+    /* Main Recording Feature Badge & Highlight Card */
+    .feature-card.featured {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, #ffffff 65%);
+      position: relative;
+    }
+
+    .feature-card.featured:hover {
+      border-color: #10b981;
+      box-shadow: 0 12px 26px -4px rgba(16, 185, 129, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .feature-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: #dcfce7;
+      color: #047857;
+    }
+
+    html[data-theme="dark"] .feature-card.featured {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, #111827 70%);
+    }
+
+    html[data-theme="dark"] .feature-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
     /* Bottom Pill Banner */
     .banner-pill {
       display: inline-flex;
@@ -388,6 +490,107 @@
         font-size: 32px;
       }
     }
+
+    /* Dark Theme Overrides */
+    html[data-theme="dark"] {
+      --bg-gradient: #0b111e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --card-bg: #111827;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover-border: rgba(255, 255, 255, 0.2);
+    }
+
+    html[data-theme="dark"] body {
+      background-color: #0b111e;
+      color: var(--text-main);
+    }
+
+    html[data-theme="dark"] .bg-wave-tl {
+      background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(6, 182, 212, 0.05) 45%, transparent 70%);
+    }
+
+    html[data-theme="dark"] .bg-wave-bl {
+      background: radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.04) 50%, transparent 75%);
+    }
+
+    html[data-theme="dark"] .bg-wave-tr {
+      background: radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.04) 45%, transparent 70%);
+    }
+
+    html[data-theme="dark"] .bg-wave-br {
+      background: radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.09) 0%, rgba(251, 191, 36, 0.03) 50%, transparent 75%);
+    }
+
+    html[data-theme="dark"] .brand-top-text,
+    html[data-theme="dark"] .hero-title {
+      background: linear-gradient(135deg, #f8fafc 30%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html[data-theme="dark"] .search-form {
+      background: #131b2c;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    html[data-theme="dark"] .search-form:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 28px -2px rgba(0, 0, 0, 0.5);
+    }
+
+    html[data-theme="dark"] .search-form:focus-within {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 8px 28px -2px rgba(0, 0, 0, 0.5);
+    }
+
+    html[data-theme="dark"] .search-input {
+      color: #f8fafc;
+    }
+
+    html[data-theme="dark"] .search-input::placeholder {
+      color: #64748b;
+    }
+
+    html[data-theme="dark"] .icon-action-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    html[data-theme="dark"] .feature-card {
+      background: #111827;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] .feature-card:hover {
+      background: #162033;
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="dark"] .card-title {
+      color: #f1f5f9;
+    }
+
+    html[data-theme="dark"] .card-desc {
+      color: #94a3b8;
+    }
+
+    html[data-theme="dark"] .banner-pill {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.24);
+      box-shadow: 0 2px 10px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    html[data-theme="dark"] .banner-heading {
+      color: #f1f5f9;
+    }
+
+    html[data-theme="dark"] .banner-subtext {
+      color: #94a3b8;
+    }
   </style>
 </head>
 
@@ -399,7 +602,7 @@
   <div class="bg-wave-tr"></div>
   <div class="bg-wave-br"></div>
 
-  <!-- Top Header with Brand Logo -->
+  <!-- Top Header with Brand Logo & Navigation -->
   <header class="top-header">
     <div class="brand-top" onclick="window.location.reload()">
       <div class="brand-top-logo-wrap">
@@ -407,6 +610,26 @@
       </div>
       <span class="brand-top-text">Horizon</span>
     </div>
+
+    <nav class="top-nav" aria-label="Home navigation">
+      <a class="top-nav-link" href="how-it-works.html" target="_blank" rel="noopener" title="Learn how Horizon works">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>How it works</span>
+      </a>
+      <a class="top-nav-link" href="settings.html" target="_blank" rel="noopener" title="Open Horizon Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </a>
+    </nav>
   </header>
 
   <!-- Main Center Wrapper -->
@@ -420,7 +643,7 @@
 
       <h1 class="hero-title">Horizon</h1>
       <p class="hero-subtitle">
-        A modern Chromium browser with built-in Network Recorder<br>and Inspection Dashboard.
+        Browser for Experts — Record every HTTP request &amp; DOM interaction,<br>then analyze the entire session locally on your machine.
       </p>
     </section>
 
@@ -486,24 +709,22 @@
         <div class="card-desc">Fast & Secure<br>Chromium Browser</div>
       </div>
 
-      <!-- 2. Capture Network -->
-      <div class="feature-card" id="card-capture" onclick="handleCardClick('auto://record')">
+      <!-- 2. Record Session (Core Feature) -->
+      <div class="feature-card featured" id="card-capture" onclick="handleCardClick('auto://record')">
+        <span class="feature-badge">Core</span>
         <div class="feature-icon-wrapper">
-          <!-- Green Network Nodes -->
+          <!-- Recording Indicator Ring -->
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3" fill="#10b981" />
-            <circle cx="6" cy="12" r="3" fill="#10b981" />
-            <circle cx="18" cy="19" r="3" fill="#10b981" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4" fill="#ef4444" stroke="none"></circle>
           </svg>
         </div>
-        <div class="card-title">Capture Network</div>
-        <div class="card-desc">Monitor Requests,<br>Responses & More</div>
+        <div class="card-title">Record Session</div>
+        <div class="card-desc">Capture HTTP Requests,<br>Bodies &amp; DOM Actions</div>
       </div>
 
-      <!-- 3. Inspect & Analyze -->
+      <!-- 3. Analyze Locally -->
       <div class="feature-card" id="card-inspect" onclick="handleCardClick('auto://inspect')">
         <div class="feature-icon-wrapper">
           <!-- Orange Shield with Checkmark -->
@@ -513,8 +734,8 @@
               stroke-linejoin="round" />
           </svg>
         </div>
-        <div class="card-title">Inspect & Analyze</div>
-        <div class="card-desc">View Headers, Tokens,<br>and Payloads</div>
+        <div class="card-title">Analyze Locally</div>
+        <div class="card-desc">Inspect Requests, DOMs,<br>Tokens &amp; Reports Offline</div>
       </div>
 
       <!-- 4. Automate Tasks -->
@@ -531,7 +752,7 @@
     </div>
 
     <!-- Bottom Pill Capsule -->
-    <div class="banner-pill">
+    <a class="banner-pill" href="how-it-works.html" target="_blank" rel="noopener" title="See how Horizon works">
       <div class="banner-icon">
         <!-- Glowing Green Lightbulb -->
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -541,10 +762,11 @@
         </svg>
       </div>
       <div class="banner-text-content">
-        <span class="banner-heading">Powerful Tools for Developers, Testers & Power Users</span>
-        <span class="banner-subtext">Explore, inspect, and automate with ease.</span>
+        <span class="banner-heading">Core Feature: Record Sessions &amp; Analyze Locally</span>
+        <span class="banner-subtext">Capture requests, response HTML/JSON &amp; DOM actions for offline analysis.</span>
       </div>
-    </div>
+      <span class="banner-cta">How it works &rarr;</span>
+    </a>
 
   </main>
 
@@ -582,13 +804,20 @@
       wasSearchFocused = true;
     });
 
-    function navigateQuery(query) {
+    async function navigateQuery(query) {
       if (/^https?:\/\//i.test(query)) {
         window.location.href = query;
       } else if (query.includes('.') && !query.includes(' ')) {
         window.location.href = 'https://' + query;
       } else {
-        window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        let searchBase = 'https://www.google.com/search?q=';
+        try {
+          if (window.horizonHome && typeof window.horizonHome.getSearchEngine === 'function') {
+            const res = await window.horizonHome.getSearchEngine();
+            if (res && res.searchUrl) searchBase = res.searchUrl;
+          }
+        } catch (err) {}
+        window.location.href = searchBase + encodeURIComponent(query);
       }
     }
 
@@ -612,6 +841,30 @@
     document.getElementById('btn-lens').addEventListener('click', () => {
       window.location.href = 'https://images.google.com';
     });
+
+    const ENGINE_LABELS = {
+      google: 'Google',
+      duckduckgo: 'DuckDuckGo',
+      bing: 'Bing',
+      brave: 'Brave Search'
+    };
+
+    function applyHomeConfig(cfg) {
+      if (!cfg) return;
+      const mode = cfg.theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', mode);
+      const engineKey = cfg.key || cfg.searchEngine;
+      if (engineKey && ENGINE_LABELS[engineKey]) {
+        searchInput.placeholder = `Search ${ENGINE_LABELS[engineKey]} or type a URL`;
+      }
+    }
+
+    if (window.horizonHome) {
+      window.horizonHome.getSearchEngine().then(applyHomeConfig).catch(() => {});
+      if (typeof window.horizonHome.onSettingsUpdated === 'function') {
+        window.horizonHome.onSettingsUpdated((s) => applyHomeConfig(s));
+      }
+    }
   </script>
 </body>
 
