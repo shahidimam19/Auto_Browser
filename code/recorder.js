@@ -28,6 +28,8 @@ class NetworkRecorder {
     this.status = 'idle'; // 'idle' | 'recording' | 'paused'
     this.currentSession = null;
     this.records = new Map(); // requestId -> combined record
+    this.pendingExtraReqHeaders = new Map(); // requestId -> extra headers arriving before requestWillBeSent
+    this.pendingExtraResHeaders = new Map(); // requestId -> extra headers arriving before responseReceived
     this.actions = []; // recorded user interaction events
     this.capturedTokens = new Map(); // uniqueKey -> token object
     this.stats = {
@@ -86,6 +88,8 @@ class NetworkRecorder {
     };
 
     this.records.clear();
+    this.pendingExtraReqHeaders.clear();
+    this.pendingExtraResHeaders.clear();
     this.actions = [];
     this.capturedTokens.clear();
     this.stats = {
@@ -330,16 +334,37 @@ class NetworkRecorder {
     return redacted;
   }
 
+  mergeHeaders(baseHeaders = {}, extraHeaders = {}) {
+    const merged = Object.assign({}, baseHeaders || {});
+    const lowerToKey = new Map();
+    for (const k of Object.keys(merged)) {
+      lowerToKey.set(k.toLowerCase(), k);
+    }
+    for (const [k, v] of Object.entries(extraHeaders || {})) {
+      const existingKey = lowerToKey.get(k.toLowerCase());
+      if (existingKey) {
+        merged[existingKey] = v;
+      } else {
+        merged[k] = v;
+        lowerToKey.set(k.toLowerCase(), k);
+      }
+    }
+    return merged;
+  }
+
   recordRequest(params) {
     if (this.status !== 'recording') return null;
 
     const { requestId, request, timestamp, wallTime, initiator, type, documentURL } = params;
-    
-    const sanitizedHeaders = this.redactHeaders(request.headers);
+    const pendingExtra = this.pendingExtraReqHeaders.get(requestId);
+    if (pendingExtra) this.pendingExtraReqHeaders.delete(requestId);
+    const rawHeaders = pendingExtra ? this.mergeHeaders(request.headers, pendingExtra) : (request.headers || {});
+
+    const sanitizedHeaders = this.redactHeaders(rawHeaders);
     const postData = request.postData;
 
     // Detect and capture auth tokens
-    const tokens = this.detectTokensFromHeaders(request.headers, request.url, requestId, false);
+    const tokens = this.detectTokensFromHeaders(rawHeaders, request.url, requestId, false);
     if (postData) {
       tokens.push(...this.detectTokensFromBody(postData, request.url, requestId, false));
     }
@@ -395,14 +420,43 @@ class NetworkRecorder {
     return reqRecord;
   }
 
+  recordRequestExtraInfo(params) {
+    if (this.status !== 'recording') return null;
+    const { requestId, headers } = params || {};
+    if (!requestId || !headers) return null;
+
+    const item = this.records.get(requestId);
+    if (!item || !item.request) {
+      const existing = this.pendingExtraReqHeaders.get(requestId);
+      this.pendingExtraReqHeaders.set(requestId, existing ? this.mergeHeaders(existing, headers) : headers);
+      return null;
+    }
+
+    const sanitizedExtra = this.redactHeaders(headers);
+    item.request.headers = this.mergeHeaders(item.request.headers, sanitizedExtra);
+
+    const newTokens = this.detectTokensFromHeaders(headers, item.request.url, requestId, false);
+    if (newTokens.length) {
+      this.registerCapturedTokens(newTokens);
+      item.request.tokens = (item.request.tokens || []).concat(newTokens);
+      item.tokens = (item.tokens || []).concat(newTokens);
+    }
+
+    return item.request;
+  }
+
   recordResponse(params) {
     if (this.status !== 'recording' && this.status !== 'paused') return null;
 
     const { requestId, response, type, timestamp } = params;
-    const sanitizedHeaders = this.redactHeaders(response.headers);
+    const pendingExtra = this.pendingExtraResHeaders.get(requestId);
+    if (pendingExtra) this.pendingExtraResHeaders.delete(requestId);
+    const rawHeaders = pendingExtra ? this.mergeHeaders(response.headers, pendingExtra) : (response.headers || {});
+
+    const sanitizedHeaders = this.redactHeaders(rawHeaders);
 
     // Detect response tokens (Set-Cookie, Auth headers, etc.)
-    const tokens = this.detectTokensFromHeaders(response.headers, response.url, requestId, true);
+    const tokens = this.detectTokensFromHeaders(rawHeaders, response.url, requestId, true);
     this.registerCapturedTokens(tokens);
 
     const resRecord = {
@@ -445,6 +499,31 @@ class NetworkRecorder {
     this.records.set(requestId, item);
 
     return resRecord;
+  }
+
+  recordResponseExtraInfo(params) {
+    if (this.status !== 'recording' && this.status !== 'paused') return null;
+    const { requestId, headers } = params || {};
+    if (!requestId || !headers) return null;
+
+    const item = this.records.get(requestId);
+    if (!item || !item.response) {
+      const existing = this.pendingExtraResHeaders.get(requestId);
+      this.pendingExtraResHeaders.set(requestId, existing ? this.mergeHeaders(existing, headers) : headers);
+      return null;
+    }
+
+    const sanitizedExtra = this.redactHeaders(headers);
+    item.response.headers = this.mergeHeaders(item.response.headers, sanitizedExtra);
+
+    const newTokens = this.detectTokensFromHeaders(headers, item.response.url, requestId, true);
+    if (newTokens.length) {
+      this.registerCapturedTokens(newTokens);
+      item.response.tokens = (item.response.tokens || []).concat(newTokens);
+      item.tokens = (item.tokens || []).concat(newTokens);
+    }
+
+    return item.response;
   }
 
   recordFinished(params, bodyData = null) {

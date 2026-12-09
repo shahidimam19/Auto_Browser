@@ -168,6 +168,54 @@ const tokenCsvExists = fs.existsSync(path.join(unredactedSession.analysePath, 't
 console.log('tokens.json generated:', tokenJsonExists ? 'PASSED' : 'FAILED');
 console.log('tokens_captured.csv generated:', tokenCsvExists ? 'PASSED' : 'FAILED');
 
+// 9. Test CDP ExtraInfo Header & Cookie Merging (both post-order and pre-order)
+console.log('\nTesting CDP ExtraInfo Cookie Capture...');
+const extraDir = path.join(ROOT_DIR, 'test_recordings_extrainfo');
+const extraRecorder = new NetworkRecorder(ROOT_DIR, {
+  storageDir: 'test_recordings_extrainfo',
+  autoRecord: false,
+  captureBodies: false,
+  redactEnabled: false,
+  redactHeaders: []
+});
+extraRecorder.startSession('test_session_extrainfo');
+
+// Case A: requestWillBeSent arrives first, then requestWillBeSentExtraInfo
+extraRecorder.recordRequest({
+  requestId: 'req-extra-1',
+  request: { url: 'https://claude.ai/api/chat', method: 'GET', headers: { 'accept': 'application/json' } },
+  timestamp: 200,
+  wallTime: Date.now() / 1000
+});
+const updatedReq = extraRecorder.recordRequestExtraInfo({
+  requestId: 'req-extra-1',
+  headers: { 'Cookie': 'sessionKey=sk-ant-sid01-test123; other=1' }
+});
+if (!updatedReq || updatedReq.headers.Cookie !== 'sessionKey=sk-ant-sid01-test123; other=1') {
+  throw new Error('ExtraInfo post-order request header merge failed!');
+}
+
+// Case B: responseReceivedExtraInfo arrives before responseReceived
+extraRecorder.recordResponseExtraInfo({
+  requestId: 'req-extra-1',
+  headers: { 'Set-Cookie': 'auth_token=xyz_987; Path=/; HttpOnly' }
+});
+const mergedRes = extraRecorder.recordResponse({
+  requestId: 'req-extra-1',
+  response: { url: 'https://claude.ai/api/chat', status: 200, statusText: 'OK', headers: { 'content-type': 'application/json' } },
+  type: 'Fetch',
+  timestamp: 201
+});
+if (!mergedRes || mergedRes.headers['Set-Cookie'] !== 'auth_token=xyz_987; Path=/; HttpOnly') {
+  throw new Error('ExtraInfo pre-order response header merge failed!');
+}
+if (extraRecorder.capturedTokens.size < 2) {
+  throw new Error('ExtraInfo cookie token extraction failed!');
+}
+extraRecorder.stopSession();
+console.log('ExtraInfo cookie capture & merging: PASSED');
+fs.rmSync(extraDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+
 fs.rmSync(unredactedDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 
 // Clean up test folder

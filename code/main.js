@@ -321,8 +321,18 @@ async function attachCDP(webContents) {
         if (record) {
           sendToUI('network:event', { type: 'request', data: record, stats: recorder.stats });
         }
+      } else if (method === 'Network.requestWillBeSentExtraInfo') {
+        const record = recorder.recordRequestExtraInfo(params);
+        if (record) {
+          sendToUI('network:event', { type: 'request', data: record, stats: recorder.stats });
+        }
       } else if (method === 'Network.responseReceived') {
         const record = recorder.recordResponse(params);
+        if (record) {
+          sendToUI('network:event', { type: 'response', data: record, stats: recorder.stats });
+        }
+      } else if (method === 'Network.responseReceivedExtraInfo') {
+        const record = recorder.recordResponseExtraInfo(params);
         if (record) {
           sendToUI('network:event', { type: 'response', data: record, stats: recorder.stats });
         }
