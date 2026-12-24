@@ -78,16 +78,26 @@ Directly hooks into Chromium's low-level network subsystem using `Network.enable
 
 ## How to Run
 
-From this directory (`c:\SHAHID IMAM\CODE\projects\2\Auto_Browser`):
+Clone the repository, install dependencies (this installs Electron inside `code/`), and start the browser:
 
 ```bash
+git clone https://github.com/shahidimam19/Auto_Browser.git
+cd Auto_Browser
+npm install
 npm start
 ```
 
-Or run via npx:
+Or run directly from `code/`:
 ```bash
-npx electron .
+cd code
+npm install
+npm start
 ```
+
+---
+
+## Always-On CDP Control (`127.0.0.1:9222`)
+Auto_Browser automatically exposes Chromium's remote debugging port on `http://127.0.0.1:9222` (overridable via `AUTO_BROWSER_CDP_PORT`), allowing external scripts, Playwright/Puppeteer, or AI agents to inspect and drive open tabs via CDP.
 
 ---
 
@@ -97,3 +107,8 @@ npx electron .
 * **Browser Only**: Maximizes browser browsing view.
 * **Inspector Only**: Maximizes network inspection table and payload viewer.
 * **Draggable Divider**: Drag the divider bar between panels to adjust split sizing.
+
+---
+
+## License
+[MIT](LICENSE)

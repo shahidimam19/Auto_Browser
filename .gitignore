@@ -2,6 +2,10 @@
 node_modules/
 code/node_modules/
 
+# Python cache
+__pycache__/
+*.pyc
+
 # Logs
 logs/
 code/logs/

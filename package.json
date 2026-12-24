@@ -2,7 +2,14 @@
   "name": "auto_browser",
   "version": "1.0.0",
   "description": "Auto_Browser Chromium Browser & Network Recorder",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shahidimam19/Auto_Browser.git"
+  },
   "scripts": {
+    "postinstall": "npm install --prefix code",
+    "setup": "npm install --prefix code",
     "start": "node code/run.js",
     "test": "node code/smoke_test.js"
   }
