@@ -9,6 +9,9 @@ const InteractionManager = require('./interaction');
 // Chromium flags to strip automation detection and disguise as standard Google Chrome
 app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
 app.commandLine.appendSwitch('disable-features', 'IsolateOrigins,site-per-process');
+if (!app.commandLine.hasSwitch('remote-debugging-port')) {
+  app.commandLine.appendSwitch('remote-debugging-port', process.env.AUTO_BROWSER_CDP_PORT || '9222');
+}
 
 const CHROME_VERSION = '131.0.6778.205';
 const CHROME_MAJOR = '131';
