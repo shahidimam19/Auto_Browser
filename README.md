@@ -1,6 +1,6 @@
-# Auto_Browser: Custom Chromium Browser & Network Recorder
+# Horizon (`Auto_Browser`): Custom Chromium Browser & Network Recorder
 
-A modern, high-performance desktop Chromium browser with a built-in, real-time **Network Recorder**, **Chrome DevTools Protocol (CDP)** engine, and an **Inspection Dashboard**.
+**Horizon** is a modern, high-performance desktop Chromium browser with a built-in, real-time **Network Recorder**, **Chrome DevTools Protocol (CDP)** engine, and an **Inspection Dashboard**.
 
 ---
 
@@ -8,7 +8,7 @@ A modern, high-performance desktop Chromium browser with a built-in, real-time *
 
 You don't need to describe a web workflow from scratch or hunt through DevTools manually:
 
-1. **Record the task once** — Click **Record** and perform the task normally in the browser. Auto_Browser streams every HTTP request, response body, auth token, and DOM interaction to `recordings/<session_id>/`.
+1. **Record the task once** — Click **Record** and perform the task normally in Horizon. It streams every HTTP request, response body, auth token, and DOM interaction to `recordings/<session_id>/`.
 2. **Analyze the session** — Inspect the captured flow locally in the built-in dashboard (or let an AI agent read `requests.jsonl`, `responses.jsonl`, `actions.jsonl`, and `tokens.json`).
 3. **Repeat the automation** — Turn the recorded session into a repeatable script using the exact same endpoints, headers, and DOM steps—either via direct API calls or live browser control over CDP (`127.0.0.1:9222`).
 
